@@ -46,13 +46,8 @@ const DEFAULT_CHOICES = {
   sales_owners: ["Deepak Joshi", "Anita Sinha", "Manoj Pillai", "Kavita Rao", "Suresh Iyer"],
   campaign_managers: ["Neha Gupta", "Rohit Verma", "Pooja Nair", "Arjun Das", "Divya Menon"],
   finance_owners: ["Sunil Kapoor", "Meera Bose", "Kiran Patel", "Lakshmi Chand", "Rajesh Tiwari"],
+  invoice_types: ["Single Invoice", "Multiple Invoice"],
 };
-
-function getDialCode(idd: { root?: string; suffixes?: string[] }) {
-  if (!idd?.root) return null;
-  const suffixes = idd.suffixes || [];
-  return suffixes.length === 1 ? idd.root + suffixes[0] : idd.root;
-}
 
 const toOpts = (arr: string[]) => arr.map((s) => ({ value: s, label: s }));
 
@@ -328,10 +323,13 @@ interface BillingFormProps {
   billingContacts: string[];
   setBillingContacts: React.Dispatch<React.SetStateAction<string[]>>;
   availableCurrencies: string[];
+  authorizedPersons: { id: number; name: string }[];
+  loadingAuthorizedPersons: boolean;
 }
 
 const BillingForm = React.memo(function BillingForm({
-  company, sf, form, taxTypes, setTaxTypes, billingContacts, setBillingContacts, availableCurrencies,
+  company, sf, form, taxTypes, setTaxTypes, billingContacts, setBillingContacts,
+  availableCurrencies, authorizedPersons, loadingAuthorizedPersons,
 }: BillingFormProps) {
   const isPostpaid = company.payment_type === "Postpaid";
 
@@ -446,6 +444,45 @@ const BillingForm = React.memo(function BillingForm({
           rules={[{ required: true, message: "Billing contact is required" }]}>
           <AddNewSelect value={company.billing_contact} onChange={(v: any) => sf("billing_contact", v)}
             options={billingContacts} setOptions={setBillingContacts} placeholder="Select contact" />
+        </Form.Item>
+
+        <Form.Item label="Invoice Type" name="invoice_type"
+          rules={[{ required: true, message: "Invoice type is required" }]}>
+          <Select placeholder="Select" allowClear style={{ width: "100%" }}
+            value={company.invoice_type === "single" ? "Single Invoice" : company.invoice_type === "multiple" ? "Multiple Invoice" : undefined}
+            onChange={(v) => sf("invoice_type", v === "Single Invoice" ? "single" : "multiple")}
+            options={toOpts(DEFAULT_CHOICES.invoice_types)}
+            popupClassName="ob-themed-dropdown" />
+        </Form.Item>
+
+        <Form.Item label="Default Invoice Address" name="default_invoice_address"
+          rules={[{ required: true, message: "Default invoice address is required" }]}
+          style={{ gridColumn: "span 2" }}>
+          <TextArea rows={2} placeholder="From company address used on invoices"
+            value={company.default_invoice_address}
+            onChange={(e) => sf("default_invoice_address", e.target.value)}
+            style={{ ...inputStyle, height: "auto" }} />
+        </Form.Item>
+
+        <Form.Item label="Default Invoice Bank" name="default_invoice_bank"
+          rules={[{ required: true, message: "Default invoice bank is required" }]}
+          style={{ gridColumn: "span 2" }}>
+          <TextArea rows={2} placeholder="Bank account details used on invoices"
+            value={company.default_invoice_bank}
+            onChange={(e) => sf("default_invoice_bank", e.target.value)}
+            style={{ ...inputStyle, height: "auto" }} />
+        </Form.Item>
+
+        <Form.Item label="Default Authorized Person" name="default_authorized_person"
+          rules={[{ required: true, message: "Authorized person is required" }]}>
+          <Select
+            placeholder={loadingAuthorizedPersons ? "Loading…" : "Select authorized person"}
+            loading={loadingAuthorizedPersons} allowClear style={{ width: "100%" }}
+            value={company.default_authorized_person || undefined}
+            onChange={(v) => sf("default_authorized_person", v ?? "")}
+            options={authorizedPersons.map((p) => ({ value: String(p.id), label: p.name }))}
+            popupClassName="ob-themed-dropdown"
+          />
         </Form.Item>
 
       </div>
@@ -772,11 +809,23 @@ export default function Onboarding() {
     handleCountryChange: _handleCountryChange, handleStateChange: _handleStateChange,
   } = useLocationData();
 
+  const [authorizedPersons, setAuthorizedPersons] = useState<{ id: number; name: string }[]>([]);
+  const [loadingAuthorizedPersons, setLoadingAuthorizedPersons] = useState(false);
+
+  useEffect(() => {
+    setLoadingAuthorizedPersons(true);
+    fetch(`${BASE_URL}/authorized-persons/`)
+      .then((r) => r.json())
+      .then((data) => setAuthorizedPersons(data))
+      .catch(() => console.warn("Failed to load authorized persons"))
+      .finally(() => setLoadingAuthorizedPersons(false));
+  }, []);
+
   const [company, setCompany] = useState<CompanyForm>({
     company_name: "", company_type: "", agency_type: "",
     brand: "", website: "", phone_code: "+91", phone_cca2: "IN", phone: "", email: "",
     billing_currency: "INR", address_line1: "", address_line2: "",
-    country: "", state: "", city: "", zipcode: "", cin_number: "", vast_number: "",
+    country: "", state: "", city: "", zipcode: "", cin_number: "", vat_number: "", gst_number: "",
     place_of_supply: "", is_active: true, credit_period_days: "",
     payment_terms: "15 Days", payment_type: "Prepaid", tax_type: "", tds_applicable: "",
     tds_section: "", advance_amount: "", credit_limit: "", outstanding_limit: "",
@@ -785,27 +834,37 @@ export default function Onboarding() {
     account_manager: "", sales_owner: "", campaign_manager: "", finance_owner: "",
     client_type: "", priority: "", risk_level: "", payment_behavior: "",
     avg_response_time: "", notes: "", additional_internal_notes: "", additional_tags: "",
+    default_invoice_address: "", default_invoice_bank: "", default_authorized_person: "",
+    invoice_type: "single", // ← add this
   });
-
   const [contacts, setContacts] = useState<ContactRow[]>([makeContact()]);
   const [addresses, setAddresses] = useState<AddressRow[]>([makeAddress()]);
-
   useEffect(() => {
-    fetch("https://restcountries.com/v3.1/all?fields=name,flags,idd,cca2")
-      .then((r) => r.json())
+    fetch("https://api.countrystatecity.in/v1/countries", {
+      headers: {
+        "X-CSCAPI-KEY": import.meta.env.VITE_CSC_API_KEY,
+      },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`CSC API error: ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
-        const seen = new Set<string>();
-        const list: Country[] = data.map((c: any) => ({
-          name: c.name.common, cca2: c.cca2,
-          flagUrl: c.flags?.png ?? "", code: getDialCode(c.idd),
-        })).filter((c: Country) => {
-          if (!c.code || seen.has(c.cca2)) return false;
-          seen.add(c.cca2); return true;
-        }).sort((a: Country, b: Country) => a.name.localeCompare(b.name));
+        if (!Array.isArray(data)) throw new Error("Unexpected response shape");
+        const list: Country[] = data
+          .map((c: any) => ({
+            name: c.name,
+            cca2: c.iso2,
+            code: `+${c.phonecode}`,
+            emoji: c.emoji,
+            flagUrl: `https://flagcdn.com/24x18/${c.iso2.toLowerCase()}.png`,
+            currency: c.currency,   // ← add this
+          }))
+          .sort((a: Country, b: Country) => a.name.localeCompare(b.name));
         setCountries(list);
-      });
+      })
+      .catch((err) => console.error("Failed to load countries:", err));
   }, []);
-
   const sf = useCallback(
     (k: keyof CompanyForm, v: string | boolean) => setCompany((p) => ({ ...p, [k]: v })), []
   );
@@ -815,23 +874,22 @@ export default function Onboarding() {
     _handleStateChange(v ?? "", company.country, () => { sf("city", ""); form.setFieldsValue({ city: undefined }); });
   }, [sf, _handleStateChange, company.country, form]);
 
-  const onCompanyCountryChangeWithCurrency = useCallback(async (countryName: string) => {
+  const onCompanyCountryChangeWithCurrency = useCallback((countryName: string) => {
     sf("country", countryName ?? "");
     _handleCountryChange(countryName ?? "",
       () => { sf("state", ""); form.setFieldsValue({ state: undefined }); },
       () => { sf("city", ""); form.setFieldsValue({ city: undefined }); }
     );
-    if (countryName) {
-      try {
-        const res = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(countryName)}?fields=currencies`);
-        const data = await res.json();
-        if (data && data.length > 0 && data[0].currencies) {
-          const currencies = Object.keys(data[0].currencies);
-          setAvailableCurrencies(currencies); sf("billing_currency", currencies[0]);
-        } else { setAvailableCurrencies(["INR"]); sf("billing_currency", "INR"); }
-      } catch { setAvailableCurrencies(["INR"]); sf("billing_currency", "INR"); }
-    } else { setAvailableCurrencies(["INR"]); sf("billing_currency", "INR"); }
-  }, [sf, _handleCountryChange, form]);
+
+    const match = countries.find((c) => c.name === countryName);
+    if (match?.currency) {
+      setAvailableCurrencies([match.currency]);
+      sf("billing_currency", match.currency);
+    } else {
+      setAvailableCurrencies(["INR"]);
+      sf("billing_currency", "INR");
+    }
+  }, [sf, _handleCountryChange, form, countries]);
 
   const addContact = useCallback(() => setContacts((p) => [...p, { ...makeContact(), id: Date.now() }]), []);
   const removeContact = useCallback((id: number) => setContacts((p) => p.filter((c) => c.id !== id)), []);
@@ -850,7 +908,7 @@ export default function Onboarding() {
       phone: company.phone, email: company.email, billing_currency: company.billing_currency,
       address_line1: company.address_line1, address_line2: company.address_line2,
       country: company.country, state: company.state, city: company.city, zipcode: company.zipcode,
-      cin_number: company.cin_number, vast_number: company.vast_number,
+      cin_number: company.cin_number, vat_number: company.vat_number, gst_number: company.gst_number,
       place_of_supply: company.place_of_supply, is_active: company.is_active,
     };
     const billing = {
@@ -860,6 +918,11 @@ export default function Onboarding() {
       tds_section: company.tds_section, billing_currency: company.billing_currency,
       advance_amount: company.advance_amount, credit_limit: company.credit_limit,
       outstanding_limit: company.outstanding_limit, billing_contact: company.billing_contact,
+      invoice_type: company.invoice_type,
+      default_invoice_address: company.default_invoice_address,
+      default_invoice_bank: company.default_invoice_bank,
+      default_authorized_person: company.default_authorized_person,
+
     };
     const ownership = {
       account_manager: company.account_manager, sales_owner: company.sales_owner,
@@ -898,7 +961,7 @@ export default function Onboarding() {
       company_name: "", company_type: "", agency_type: "", brand: "", website: "",
       phone_code: "+91", phone_cca2: "IN", phone: "", email: "", billing_currency: "INR",
       address_line1: "", address_line2: "", country: "", state: "", city: "", zipcode: "",
-      cin_number: "", vast_number: "", place_of_supply: "", is_active: true, credit_period_days: "",
+      cin_number: "", vat_number: "", gst_number: "", place_of_supply: "", is_active: true, credit_period_days: "",
       payment_terms: "15 Days", payment_type: "Prepaid", tax_type: "", tds_applicable: "",
       tds_section: "", advance_amount: "", credit_limit: "", outstanding_limit: "",
       billing_contact: "", default_market: "", default_platform: "", inventory_type: "",
@@ -906,6 +969,8 @@ export default function Onboarding() {
       account_manager: "", sales_owner: "", campaign_manager: "", finance_owner: "",
       client_type: "", priority: "", risk_level: "", payment_behavior: "",
       avg_response_time: "", notes: "", additional_internal_notes: "", additional_tags: "",
+      default_invoice_address: "", default_invoice_bank: "", default_authorized_person: "",
+      invoice_type: "single",
     });
     setContacts([makeContact()]); setAddresses([makeAddress()]); setActiveTab("basic");
   }, [form]);
@@ -915,12 +980,21 @@ export default function Onboarding() {
     setSubmitting(true); setSubmitStatus("idle"); setErrorMessage("");
     try {
       const { body, headers } = buildPayload();
-      const res = await fetch(BASE_URL, { method: "POST", headers, body });
+      const res = await fetch(`${BASE_URL}/create_client/`, { method: "POST", headers, body });
       if (res.ok) { setSubmitStatus("success"); }
       else {
         let errMsg = `Server error ${res.status}`;
-        try { const json = await res.json(); errMsg = JSON.stringify(json); }
-        catch { errMsg = (await res.text()) || errMsg; }
+        try {
+          const text = await res.text();
+          try {
+            const json = JSON.parse(text);
+            errMsg = json.error || JSON.stringify(json);
+          } catch {
+            errMsg = text || errMsg;
+          }
+        } catch {
+          // response body unreadable — keep default errMsg
+        }
         setSubmitStatus("error"); setErrorMessage(errMsg);
       }
     } catch (err: unknown) {
@@ -935,8 +1009,9 @@ export default function Onboarding() {
   })), []);
 
   const billingFormProps = useMemo<BillingFormProps>(() => ({
-    company, sf, form, taxTypes, setTaxTypes, billingContacts, setBillingContacts, availableCurrencies,
-  }), [company, sf, form, taxTypes, billingContacts, availableCurrencies]);
+    company, sf, form, taxTypes, setTaxTypes, billingContacts, setBillingContacts,
+    availableCurrencies, authorizedPersons, loadingAuthorizedPersons,
+  }), [company, sf, form, taxTypes, billingContacts, availableCurrencies, authorizedPersons, loadingAuthorizedPersons]);
 
   const contactsSectionProps = useMemo<ContactsSectionProps>(() => ({
     contacts, addContact, removeContact, updateContact, countries,
@@ -1089,7 +1164,7 @@ export default function Onboarding() {
       </header>
 
       {/* ── Page body ────────────────────────────────────────────────────── */}
-      <div style={{  width: "100%", padding: "24px 34px" }}>
+      <div style={{ width: "100%", padding: "24px 34px" }}>
         {/* Card top bar */}
         <div style={{ marginBottom: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -1103,7 +1178,7 @@ export default function Onboarding() {
             <div>
               <h1 style={{ fontSize: 20, fontWeight: 700, color: "var(--text-primary)", margin: "0 0 4px", letterSpacing: "-0.02em" }}>
                 Add New Client
-              </h1>                
+              </h1>
               <p style={{ margin: 0, fontSize: 11, color: "var(--text-muted)" }}>Create a new client profile with all required details</p>
             </div>
           </div>
@@ -1236,22 +1311,22 @@ export default function Onboarding() {
                           onChange={(e) => sf("zipcode", e.target.value)} />
                       </Form.Item>
 
-                      <Form.Item label="CIN Number" name="cin_number"
-                        rules={[{ required: true, message: "CIN number is required" }]}>
+                      <Form.Item label="CIN Number" name="cin_number">
                         <Input placeholder="U12345KA2020PTC123456" value={company.cin_number} style={inputStyle}
                           onChange={(e) => sf("cin_number", e.target.value)} />
                       </Form.Item>
-
-                      <Form.Item label="Vast Number" name="vast_number"
-                        rules={[{ required: true, message: "Vast number is required" }]}>
-                        <Input placeholder="Enter vast number" value={company.vast_number} style={inputStyle}
-                          onChange={(e) => sf("vast_number", e.target.value)} />
+                      <Form.Item label="Gst Number" name="gst_number">
+                        <Input placeholder="Enter GST number" value={company.gst_number} style={inputStyle}
+                          onChange={(e) => sf("gst_number", e.target.value)} />
                       </Form.Item>
 
-                      <Form.Item label="Place of Supply" name="place_of_supply"
-                        rules={[{ required: true, message: "Place of supply is required" }]}>
-                        <AddNewSelect value={company.place_of_supply} onChange={(v: any) => sf("place_of_supply", v)}
-                          options={placesOfSupply} setOptions={setPlacesOfSupply} placeholder="Select place of supply" />
+                      <Form.Item label="VAT Number" name="vat_number">
+                        <Input placeholder="Enter VAT number" value={company.vat_number} style={inputStyle}
+                          onChange={(e) => sf("vat_number", e.target.value)} />
+                      </Form.Item>
+
+                      <Form.Item label="Place of Supply" name="place_of_supply">                        <AddNewSelect value={company.place_of_supply} onChange={(v: any) => sf("place_of_supply", v)}
+                        options={placesOfSupply} setOptions={setPlacesOfSupply} placeholder="Select place of supply" />
                       </Form.Item>
 
                       <Form.Item label="Is Active">
@@ -1458,7 +1533,8 @@ export default function Onboarding() {
                         ["State", company.state],
                         ["City", company.city],
                         ["CIN Number", company.cin_number],
-                        ["Vast Number", company.vast_number],
+                        ["GST Number", company.gst_number],
+                        ["Vat Number", company.vat_number],
                         ["Status", company.is_active ? "Active" : "Inactive"],
                       ].map(([label, value]) => (
                         <div key={label} style={{

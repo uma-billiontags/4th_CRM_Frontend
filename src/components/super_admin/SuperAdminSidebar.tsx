@@ -76,6 +76,12 @@ const NAV: NavGroup[] = [
     ],
   },
   {
+    section: "FINANCE",
+    items: [
+      { label: "Invoice Download", icon: "🧾", to: "/superadmin/invoice_download" },
+    ],
+  },
+  {
     section: "COMMUNICATION",
     items: [
       { label: "Messages", icon: "💬", to: "/admin/admin_messages" },

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useNavigate, useLocation, useSearchParams  } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Form, Input, Select, Button, DatePicker, Divider, message
 } from 'antd';
@@ -14,6 +14,12 @@ import dayjs, { Dayjs } from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import '../styles/Campaign_Create.css';
 import type { LineItem, GeoLocation, LineItemCardProps, CreativeData } from '../types/campaign.form.types';
+import getSymbolFromCurrency from "currency-symbol-map";
+
+function currencySymbolFor(code?: string): string {
+  if (!code) return '$';
+  return getSymbolFromCurrency(code.toUpperCase()) ?? '$';
+}
 
 dayjs.extend(isBetween);
 
@@ -521,7 +527,7 @@ function Step1({ setClient, setClientId, advertiser, setAdvertiser, websiteUrl, 
   const [loading, setLoading] = useState(true);
 
   // ── Admin mode: fetch all clients for dropdown ──
-  const [allClients, setAllClients] = useState<{ client_id: string; name: string; country?: string }[]>([]);
+  const [allClients, setAllClients] = useState<{ client_id: string; name: string; country?: string, billing_currency?: string }[]>([]);
   const [selectedClientId, setSelectedClientId] = useState('');
 
   useEffect(() => {
@@ -552,16 +558,8 @@ function Step1({ setClient, setClientId, advertiser, setAdvertiser, websiteUrl, 
           localStorage.setItem('client_name', data.name || '');
           const country = data.country || '';
           setClientCountry(country);
-          if (country) {
-            try {
-              const r = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(country)}?fields=currencies`);
-              if (!r.ok) throw new Error('Failed to fetch');
-              const countryData = await r.json();
-              const currencies = countryData?.[0]?.currencies ?? {};
-              const firstCurrency = Object.values(currencies)[0] as { name: string; symbol: string } | undefined;
-              setClientCurrencySymbol(firstCurrency?.symbol ?? '$');
-            } catch { setClientCurrencySymbol('$'); }
-          }
+          const currencyCode = data.billing?.billing_currency || data.billing_currency || 'INR';
+          setClientCurrencySymbol(currencySymbolFor(currencyCode)); // ✅ library does the lookup
         })
         .catch(() => setClientName('Failed to load'))
         .finally(() => setLoading(false));
@@ -576,15 +574,8 @@ function Step1({ setClient, setClientId, advertiser, setAdvertiser, websiteUrl, 
     setClient(found.name);
     setClientId(found.client_id);
     setClientCountry(found.country || '');
-    if (found.country) {
-      try {
-        const r = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(found.country)}?fields=currencies`);
-        const countryData = await r.json();
-        const currencies = countryData?.[0]?.currencies ?? {};
-        const firstCurrency = Object.values(currencies)[0] as { name: string; symbol: string } | undefined;
-        setClientCurrencySymbol(firstCurrency?.symbol ?? '$');
-      } catch { setClientCurrencySymbol('$'); }
-    }
+    setClientCurrencySymbol(currencySymbolFor(found.billing_currency)); // ✅ uses the library
+
   };
 
   return (
@@ -1091,7 +1082,7 @@ function LineItemCard({
           <Form.Item label={<span style={{ fontSize: 12.5, color: '#64748b', display: 'flex', alignItems: 'center', gap: 6 }}>Unit Cost (Budget){calculatedUnitCost && <span style={{ fontSize: 10.5, color: '#6366f1', fontWeight: 500, background: '#eef2ff', padding: '1px 6px', borderRadius: 4 }}>Auto-calculated</span>}</span>} style={{ marginBottom: 0 }}>
             {calculatedUnitCost ? (
               <div style={{ height: 38, padding: '0 12px', background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)', border: '1.5px solid #86efac', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <span style={{ fontSize: 15, fontWeight: 700, color: '#15803d',}}>{currencySymbol}{calculatedUnitCost.budget.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: '#15803d', }}>{currencySymbol}{calculatedUnitCost.budget.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 <span style={{ fontSize: 10.5, color: '#4ade80', fontStyle: 'italic', whiteSpace: 'nowrap' }}>= {calculatedUnitCost.formula}</span>
               </div>
             ) : (
@@ -1660,8 +1651,9 @@ export default function Campaign_Create() {
         const unit = li.units;
         let unitCostBudget: number | string = '';
         if (impressions && unit && rawAdFormat) {
-          if (unit === 'CPM') unitCostBudget = (impressions * (CPM_RATES[rawAdFormat] ?? 1)) / 1000;
-          else if (unit === 'CPC') unitCostBudget = impressions * (CPC_RATES[rawAdFormat] ?? 1);
+          const rate = parseFloat(li.rate) || (unit === 'CPM' ? (CPM_RATES[rawAdFormat] ?? 1) : (CPC_RATES[rawAdFormat] ?? 1));
+          if (unit === 'CPM') unitCostBudget = (impressions * rate) / 1000;
+          else if (unit === 'CPC') unitCostBudget = impressions * rate;
         }
 
         const adFormatDisplay = li.adFormat
@@ -1830,7 +1822,7 @@ export default function Campaign_Create() {
           <div className="cc-card-header">
             <div className="cc-card-step-badge">{activeStep}</div>
             <div>
-            
+
               <div className="cc-card-title">{stepTitles[activeStep].title}</div>
               <div className="cc-card-sub">{stepTitles[activeStep].sub}</div>
             </div>

@@ -39,7 +39,8 @@ export interface CompanyForm {
   city: string;
   zipcode: string;
   cin_number: string;
-  vast_number: string;
+  vat_number: string;
+  gst_number: string;
   place_of_supply: string;
   is_active: boolean;
   credit_period_days: string;
@@ -72,6 +73,10 @@ export interface CompanyForm {
   notes: string;
   additional_internal_notes: string;
   additional_tags: string;
+  default_invoice_address: string;
+  default_invoice_bank: string;
+  default_authorized_person: string;
+  invoice_type: string; // "single" | "multiple"
 }
 
 // ─── Country type for phone picker ───────────────────────────────────────────
@@ -80,6 +85,8 @@ export interface Country {
   flagUrl: string;
   code: string;
   cca2: string;
+  emoji: string;
+  currency?: string;
 }
 
 export interface PhoneInputProps {

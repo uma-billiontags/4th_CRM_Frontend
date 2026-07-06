@@ -58,6 +58,7 @@ import Admin_Messages_Sidebar from "./components/admin/Admin_Messages_Sidebar";
 import Admin_All_Invoices from "./components/admin/All_Invoices";
 import Admin_Pacing_Details from "./components/admin/Pacing_Details";
 import New_UI_Mainpage from "./components/New_UI_Mainpage";
+import Invoice_Download from "./components/super_admin/Invoice_Download";
 
 function App() {
   return (
@@ -118,8 +119,9 @@ function App() {
           <Route path="daily_reports" element={<Superadmin_Daily_Reports />} />
           <Route path="bulk_campaigns_details" element={<Superadmin_Bulk_Campaigns_Details />} />
           <Route path="all_invoices" element={<Superadmin_All_Invoices />} />
-           <Route path="under-pacing" element={<Superadmin_Pacing_Details />} />
+          <Route path="under-pacing" element={<Superadmin_Pacing_Details />} />
           <Route path="over-pacing" element={<Superadmin_Pacing_Details />} />
+          <Route path="invoice_download" element={<Invoice_Download />} />
         </Route>
 
         {/* Admin */}
