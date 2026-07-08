@@ -8,8 +8,8 @@ import { Button, Modal } from "antd";
 export function StatusBadge({ status }: { status: ClientStatus }) {
   const map = {
     approved: { 
-      bg: "var(--accent-light)",      // was green-bg
-      color: "var(--accent)",          // was green
+      bg: "var(--green-bg)",      // was green-bg
+      color: "var(--green)",          // was green
       label: "Approved" 
     },
     pending: { 

@@ -1,18 +1,24 @@
 import { Link, useLocation } from "react-router-dom";
 import type { Counts } from "../types/types";
-import { LogOut, Settings } from 'lucide-react';
+import {
+  LogOut, Settings, LayoutDashboard, Building2, Hourglass,
+  LineChart, ClipboardList, FileText, CalendarDays, Timer,
+  Receipt, MessageSquare, KeyRound, ScrollText, Bell,
+  type LucideIcon,
+} from 'lucide-react';
+import type { RefObject } from "react";
 
 // ── Nav Config ────────────────────────────────────────────────────────────────
 
 interface NavItem {
   label: string;
-  icon: string;
+  icon: LucideIcon;
   to: string;
   dot?: "red" | "green";
   badge?: number | string;
   accent?: string;
   countKey?: keyof Counts;
-  children?: { label: string; icon: string; to: string; matchPaths?: string[] }[];
+  children?: { label: string; icon: LucideIcon; to: string; matchPaths?: string[] }[];
 }
 
 interface NavGroup {
@@ -24,99 +30,200 @@ const NAV: NavGroup[] = [
   {
     section: "ADMINISTRATION",
     items: [
-      { label: "Dashboard", icon: "📊", to: "/admin/overview" },
+      { label: "Dashboard", icon: LayoutDashboard, to: "/admin/overview" },
     ],
   },
   {
     section: "CLIENTS",
     items: [
-      { label: "All Clients", icon: "🏢", to: "/admin/clients", countKey: "total" },
-      { label: "Pending Approval", icon: "⏳", to: "/admin/pending", countKey: "pending" },
+      { label: "All Clients", icon: Building2, to: "/admin/clients", countKey: "total" },
+      { label: "Pending Approval", icon: Hourglass, to: "/admin/pending", countKey: "pending" },
     ],
   },
   {
     section: "CAMPAIGNS",
     items: [
-      {
-        label: "All Campaigns", icon: "📈", to: "/admin/campaigns", countKey: "campaignTotal",
-        // children: [
-        //   { label: "Campaign Reports", icon: "📄", to: "/admin/campaign_reports" },
-        //   { label: "Daily Reports", icon: "📄", to: "/admin/daily_reports" },
-        // ],
-      },
-      { label: "Bulk Campaign Details", icon: "📋", to: "/admin/bulk_campaigns_details" },
+      { label: "All Campaigns", icon: LineChart, to: "/admin/campaigns", countKey: "campaignTotal" },
+      { label: "Bulk Campaign Details", icon: ClipboardList, to: "/admin/bulk_campaigns_details" },
     ],
   },
   {
     section: "REPORTS",
     items: [
-      {
-        label: "Campaign Reports", icon: "📑", to: "/admin/campaign_reports",
-      },
-      {
-        label: "Daily Reports", icon: "📅", to: "/admin/daily_reports",
-        // children: [
-        //   {
-        //     label: "Pacing Details",
-        //     icon: "⏱",
-        //     to: "/admin/under-pacing",
-        //     matchPaths: ["/admin/under-pacing", "/admin/over-pacing"],
-        //   },
-        // ],
-      },
-      {
-        label: "Pacing Details", icon: "⏱", to: "/admin/over-pacing",
-      }
+      { label: "Campaign Reports", icon: FileText, to: "/admin/campaign_reports" },
+      { label: "Daily Reports", icon: CalendarDays, to: "/admin/daily_reports" },
+      { label: "Pacing Details", icon: Timer, to: "/admin/over-pacing" },
     ],
   },
   {
     section: "FINANCE",
     items: [
-      { label: "All Invoices", icon: "🧾", to: "/admin/all_invoices" },
+      { label: "All Invoices", icon: Receipt, to: "/admin/all_invoices" },
     ],
   },
   {
     section: "COMMUNICATION",
     items: [
-      { label: "Messages", icon: "💬", to: "/admin/admin_messages" },
+      { label: "Messages", icon: MessageSquare, to: "/admin/admin_messages" },
     ],
   },
-  // {
-  //   section: "TEAM",
-  //   items: [
-  //     { label: "Team & Access", icon: "👥", to: "/admin/team" },
-  //   ],
-  // },
   {
     section: "SETTINGS",
     items: [
-      { label: "System Settings", icon: "⚙️", to: "/admin/system-settings" },
-      { label: "Admin Users", icon: "🔑", to: "/admin/admin-users" },
-      { label: "Audit Logs", icon: "📋", to: "/admin/audit-logs" },
+      { label: "System Settings", icon: Settings, to: "/admin/system-settings" },
+      { label: "Admin Users", icon: KeyRound, to: "/admin/admin-users" },
+      { label: "Audit Logs", icon: ScrollText, to: "/admin/audit-logs" },
     ],
   },
 ];
+
+// ── Notification type ──────────────────────────────────────────────────────
+interface Notification {
+  id: number;
+  message: string;
+  time: string;
+  read: boolean;
+}
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 
 interface AdminSidebarProps {
   counts: Counts;
+  notifications?: Notification[];
+  unreadCount?: number;
+  showDropdown?: boolean;
+  onToggleDropdown?: () => void;
+  onClearAll?: () => void;
+  dropdownRef?: RefObject<HTMLDivElement | null>;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function AdminSidebar({ counts }: AdminSidebarProps) {
+export default function AdminSidebar({
+  counts,
+  notifications = [],
+  unreadCount = 0,
+  showDropdown = false,
+  onToggleDropdown = () => {},
+  onClearAll = () => {},
+  dropdownRef,
+}: AdminSidebarProps) {
   const location = useLocation();
 
   return (
     <aside className="db-sidebar">
-      {/* Logo */}
-      <div className="db-logo">
-        <div className="db-logo-brand">
-          <div className="db-logo-icon">A</div>
-          <span className="db-logo-name">ADMIN</span>
+      {/* Logo + Bell */}
+      <div className="db-logo" style={{ position: "relative" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div className="db-logo-brand">
+            <div className="db-logo-icon">A</div>
+            <span className="db-logo-name">Billion Tags</span>
+          </div>
+
+          {/* ── Bell Icon ── */}
+          <div ref={dropdownRef} style={{ position: "relative" }}>
+            <div
+              className="db-icon-btn"
+              title="Notifications"
+              onClick={onToggleDropdown}
+              style={{ width: 30, height: 30 }}
+            >
+              🔔
+              {unreadCount > 0 && (
+                <span
+                  style={{
+                    position: "absolute", top: -3, right: -3,
+                    width: 14, height: 14,
+                    background: "var(--red)", borderRadius: "50%",
+                    fontSize: 8, fontWeight: 700,
+                    color: "#fff",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    border: "2px solid var(--bg-sidebar)",
+                  }}
+                >
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </div>
+
+            {/* ── Dropdown Panel ── */}
+            {showDropdown && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "calc(100% + 10px)",
+                  left: -180,
+                  width: 300,
+                  background: "var(--bg-card)",
+                  border: "1px solid var(--border)",
+                  borderRadius: 12,
+                  boxShadow: "0 8px 24px rgba(0,0,0,0.14)",
+                  zIndex: 999,
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "space-between",
+                    padding: "12px 16px", borderBottom: "1px solid var(--border)",
+                  }}
+                >
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-primary)" }}>
+                    Notifications
+                  </span>
+                  {notifications.length > 0 && (
+                    <span
+                      onClick={onClearAll}
+                      style={{ fontSize: 11, color: "var(--blue)", cursor: "pointer", fontWeight: 600 }}
+                    >
+                      Clear all
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ maxHeight: 300, overflowY: "auto" }}>
+                  {notifications.length === 0 ? (
+                    <div style={{ padding: "28px 16px", textAlign: "center", color: "var(--text-muted)", fontSize: 13 }}>
+                      <Bell size={20} style={{ marginBottom: 8, opacity: 0.4 }} />
+                      <div>No notifications yet</div>
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        style={{
+                          display: "flex", alignItems: "flex-start", gap: 10,
+                          padding: "12px 16px", borderBottom: "1px solid var(--border)",
+                          background: n.read ? "var(--bg-card)" : "var(--blue-bg)",
+                        }}
+                      >
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <p style={{
+                            margin: 0, fontSize: 12, color: "var(--text-primary)",
+                            fontWeight: n.read ? 400 : 600, lineHeight: 1.4,
+                          }}>
+                            {n.message}
+                          </p>
+                          <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--text-muted)" }}>
+                            {n.time}
+                          </p>
+                        </div>
+                        {!n.read && (
+                          <div style={{
+                            width: 7, height: 7, borderRadius: "50%",
+                            background: "var(--blue)", flexShrink: 0, marginTop: 4,
+                          }} />
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-        <div className="db-logo-sub">BILLION TAGS</div>
+
+        <div className="db-logo-sub">Admin Portal</div>
       </div>
 
       {/* Nav */}
@@ -134,6 +241,7 @@ export default function AdminSidebar({ counts }: AdminSidebarProps) {
                   location.pathname.startsWith(item.to));
               const count = item.countKey !== undefined ? counts[item.countKey] : undefined;
               const hasChildren = item.children && item.children.length > 0;
+              const Icon = item.icon;
 
               return (
                 <div key={item.to}>
@@ -142,7 +250,9 @@ export default function AdminSidebar({ counts }: AdminSidebarProps) {
                     className={`db-nav-item${active ? " active" : ""}`}
                     style={{ textDecoration: "none" }}
                   >
-                    <span className="db-nav-icon">{item.icon}</span>
+                    <span className="db-nav-icon">
+                      <Icon size={16} strokeWidth={1.8} />
+                    </span>
                     <span className="db-nav-label">{item.label}</span>
                     {item.dot && (
                       <span className={`db-nav-dot ${item.dot}`} />
@@ -154,19 +264,19 @@ export default function AdminSidebar({ counts }: AdminSidebarProps) {
                       <span style={{
                         fontSize: 10, fontWeight: 700,
                         padding: "2px 7px", borderRadius: 10,
-                        background: item.accent ? `${item.accent}25` : "rgba(255,255,255,0.08)",
-                        color: item.accent ?? "rgba(255,255,255,0.5)",
+                        background: item.accent ? `${item.accent}25` : "var(--accent-light)",
+                        color: item.accent ?? "var(--text-secondary)",
                       }}>{count}</span>
                     )}
                   </Link>
 
-                  {/* Sub-items — always visible, no toggle */}
                   {hasChildren && (
                     <div style={{ paddingLeft: 18, marginBottom: 4 }}>
                       {item.children!.map((child) => {
                         const childActive = child.matchPaths
                           ? child.matchPaths.includes(location.pathname)
                           : location.pathname === child.to;
+                        const ChildIcon = child.icon;
 
                         return (
                           <Link key={child.to} to={child.to} style={{ textDecoration: "none" }}>
@@ -175,21 +285,21 @@ export default function AdminSidebar({ counts }: AdminSidebarProps) {
                                 display: "flex", alignItems: "center", gap: 8,
                                 padding: "7px 10px", borderRadius: 6,
                                 marginBottom: 2,
-                                color: childActive ? "#fff" : "rgba(255,255,255,0.35)",
+                                color: childActive ? "var(--text-primary)" : "var(--text-muted)",
                                 fontSize: 12, fontWeight: childActive ? 600 : 400,
-                                background: childActive ? "rgba(37,99,235,0.6)" : "transparent",
-                                borderLeft: "2px solid rgba(255,255,255,0.08)",
+                                background: childActive ? "var(--accent-light)" : "transparent",
+                                borderLeft: childActive ? "2px solid var(--text-primary)" : "2px solid transparent",
                                 cursor: "pointer",
                                 transition: "all 0.15s",
                               }}
                               onMouseEnter={(e) => {
-                                if (!childActive) (e.currentTarget as HTMLDivElement).style.background = "rgba(255,255,255,0.05)";
+                                if (!childActive) (e.currentTarget as HTMLDivElement).style.background = "var(--bg-card-hover)";
                               }}
                               onMouseLeave={(e) => {
                                 if (!childActive) (e.currentTarget as HTMLDivElement).style.background = "transparent";
                               }}
                             >
-                              <span style={{ fontSize: 13 }}>{child.icon}</span>
+                              <ChildIcon size={13} strokeWidth={1.8} />
                               {child.label}
                             </div>
                           </Link>
@@ -218,7 +328,7 @@ export default function AdminSidebar({ counts }: AdminSidebarProps) {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 8,
             padding: '7px 10px', borderRadius: 8,
-            color: 'rgba(255,255,255,0.35)', fontSize: 12, fontWeight: 500,
+            color: 'var(--text-muted)', fontSize: 12, fontWeight: 500,
             cursor: 'pointer', marginBottom: 3,
             justifyContent: 'flex-start',
           }}>
@@ -230,7 +340,7 @@ export default function AdminSidebar({ counts }: AdminSidebarProps) {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 8,
             padding: '7px 10px', borderRadius: 8,
-            color: 'rgba(248,113,113,0.85)', fontSize: 12, fontWeight: 600,
+            color: 'var(--red)', fontSize: 12, fontWeight: 600,
             cursor: 'pointer',
             justifyContent: 'flex-start',
           }}>

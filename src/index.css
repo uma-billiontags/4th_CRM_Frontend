@@ -1,10 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════
-   Dark + Light theme tokens + shared component styles
+   Single light theme tokens + shared component styles
 ═══════════════════════════════════════════════════════════════ */
 
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
-/* ── Reset ────────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -14,12 +13,9 @@
 }
 
 body {
-  /* font-family: 'Plus Jakarta Sans', sans-serif; */
   font-family: 'Poppins', sans-serif;
-
 }
 
-/* ── Scrollbar ───────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 4px;
   height: 4px;
@@ -35,120 +31,76 @@ body {
 }
 
 /* ════════════════════════════════════════════════════════════════
-   DARK THEME  (default)
+   THEME TOKENS
 ════════════════════════════════════════════════════════════════ */
-:root,
-[data-theme="dark"] {
+:root {
   /* Backgrounds */
-  --bg-page: #0F0E17;
-  --bg-sidebar: #13121F;
-  --bg-card: #1A1830;
-  --bg-card-hover: #1F1D38;
-  --bg-header: #13121F;
-  --bg-input: #1F1D38;
-  --bg-active: #983EF5;
-  --bg-chart-area: #1A1830;
+  --bg-page: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F7F7F8;
+  --bg-header: #FFFFFF;
+  --bg-input: #F3F4F6;
+  --bg-active: #3A3A3A;
+  --bg-chart-area: #FFFFFF;
+
+  /* Flat metric-card background (screenshot style — light gray, no border) */
+  --bg-stat: #F3F4F6;
 
   /* Text */
-  --text-primary: #FFFFFF;
-  --text-secondary: #9895B5;
-  --text-muted: #64748B;
-  --text-black: #0F0E17;
+  --text-primary: #0A0A0A;
+  --text-secondary: #6B7280;
+  --text-muted: #9CA3AF;
+  --text-black: #3A3A3A;
   --text-on-accent: #FFFFFF;
 
   /* Border */
-  --border: rgba(255, 255, 255, 0.06);
-  --border-strong: rgba(255, 255, 255, 0.12);
+  --border: #EAECEF;
+  --border-strong: rgba(0, 0, 0, 0.14);
 
-  /* Brand / Accent */
-  --accent: #983EF5;
-  --accent-light: rgba(108, 99, 255, 0.15);
-  --accent-2: #FF6584;
-  --accent-3: #43BCCD;
+  /* Brand / Accent — black */
+  --accent: #3A3A3A;
+  --accent-light: rgba(17, 17, 17, 0.06);
 
-  /* Chart colors */
-  --chart-1: #983EF5;
-  --chart-2: #FF6584;
-  --chart-3: #43BCCD;
-  --chart-4: #FFB547;
-  --chart-5: #A78BFA;
+  /* Status colors */
+  --green: #10B981;
+  --green-bg: rgba(16, 185, 129, 0.12);
+  --amber: #F59E0B;
+  --amber-bg: rgba(245, 158, 11, 0.12);
+  --red: #E5484D;
+  --red-bg: rgba(229, 72, 77, 0.12);
+  --blue: #2563EB;
+  --blue-bg: rgba(37, 99, 235, 0.10);
+  --purple: #8B5CF6;
+  --purple-bg: rgba(139, 92, 246, 0.10);
 
-  /* Status */
-  --green: #4ADE80;
-  --green-bg: rgba(74, 222, 128, 0.12);
-  --red: #F87171;
-  --red-bg: rgba(248, 113, 113, 0.12);
-  --amber: #FBBF24;
-  --amber-bg: rgba(251, 191, 36, 0.12);
+  /* Chart colors — kept for anywhere still referencing them */
+  --chart-1: var(--green);
+  --chart-2: var(--amber);
+  --chart-3: var(--red);
+  --chart-4: var(--blue);
+  --chart-5: var(--purple);
+
+  /* Neutral chart tokens — for line/area/bar charts styled like the reference (black line, gray fill) */
+  --chart-line: #1A1D20;
+  --chart-fill-strong: rgba(26, 29, 32, 0.10);
+  --chart-fill-soft: rgba(26, 29, 32, 0.04);
+  --chart-bar: #1A1D20;
+  --chart-bar-muted: #D1D5DB;
+  --chart-grid: #EAECEF;
 
   /* Sidebar nav dot */
-  --dot-red: #F87171;
-  --dot-green: #4ADE80;
+  --dot-red: var(--red);
+  --dot-green: var(--green);
 
   /* Misc */
-  --scrollbar: rgba(108, 99, 255, 0.3);
-  --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
-  --radius-card: 14px;
+  --scrollbar: rgba(17, 17, 17, 0.2);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --radius-card: 12px;
   --radius-sm: 8px;
   --sidebar-width: 225px;
   --header-height: 56px;
-
-  /* Semantic chart color aliases (used directly in TSX via var()) */
-  --color-accent: var(--chart-1);
-  --color-pink: var(--chart-2);
-  --color-teal: var(--chart-3);
-  --color-amber: var(--chart-4);
-  --color-purple: var(--chart-5);
-  --color-green: var(--green);
-  --color-red: var(--red);
-}
-
-/* ════════════════════════════════════════════════════════════════
-   LIGHT THEME
-════════════════════════════════════════════════════════════════ */
-[data-theme="light"] {
-  --bg-page: #FFFFFF1A;
-  --bg-sidebar: #FFFFFF;
-  --bg-card: #FFFFFF;
-  --bg-card-hover: #F7F6FF;
-  --bg-header: #FFFFFF;
-  --bg-input: #F0EFF8;
-  --bg-active: #983EF5;
-  --bg-chart-area: #FFFFFF;
-
-  --text-primary: #1A1830;
-  --text-secondary: #6B6890;
-  --text-muted: #64748B;
-  --text-on-accent: #FFFFFF;
-
-  --border: rgba(0, 0, 0, 0.07);
-  --border-strong: rgba(0, 0, 0, 0.12);
-
-  --accent: #983EF5;
-  --accent-light: rgba(108, 99, 255, 0.10);
-  --accent-2: #FF6584;
-  --accent-3: #43BCCD;
-
-  --chart-1: #983EF5;
-  --chart-2: #FF6584;
-  --chart-3: #43BCCD;
-  --chart-4: #FFB547;
-  --chart-5: #A78BFA;
-
-  --green: #22C55E;
-  --green-bg: rgba(34, 197, 94, 0.10);
-  --red: #EF4444;
-  --red-bg: rgba(239, 68, 68, 0.10);
-  --amber: #F59E0B;
-  --amber-bg: rgba(245, 158, 11, 0.10);
-
-  --dot-red: #EF4444;
-  --dot-green: #22C55E;
-
-  --scrollbar: rgba(108, 99, 255, 0.2);
-  --shadow: 0 4px 24px rgba(108, 99, 255, 0.08);
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
 
   /* Semantic chart color aliases (used directly in TSX via var()) */
   --color-accent: var(--chart-1);
@@ -168,7 +120,6 @@ body {
   min-height: 100vh;
   background: var(--bg-page);
   color: var(--text-primary);
-  transition: background 0.3s, color 0.3s;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -186,10 +137,8 @@ body {
   left: 0;
   bottom: 0;
   z-index: 100;
-  transition: background 0.3s, border-color 0.3s;
 }
 
-/* Logo */
 .db-logo {
   padding: 20px 16px 5px;
   border-bottom: 1px solid var(--border);
@@ -230,7 +179,6 @@ body {
   padding-left: 36px;
 }
 
-/* Nav */
 .db-nav {
   flex: 1;
   padding: 12px 10px;
@@ -268,12 +216,15 @@ body {
 }
 
 .db-nav-item.active {
-  background: var(--accent);
-  color: #fff;
+  background: #F3F4F6;
+  /* light gray fill, like --bg-input */
+  color: var(--text-primary);
+  /* dark text instead of white */
 }
 
 .db-nav-item.active .db-nav-icon {
-  color: #fff;
+  color: var(--text-primary);
+  /* icon stays dark, not white */
 }
 
 .db-nav-icon {
@@ -313,11 +264,10 @@ body {
 }
 
 .db-nav-item.active .db-nav-badge {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--text-primary);
 }
 
-/* Sidebar footer */
 .db-sidebar-footer {
   padding: 10px;
   border-top: 1px solid var(--border);
@@ -373,7 +323,6 @@ body {
   min-width: 0;
 }
 
-/* ── Header ─────────────────────────────────────────────────── */
 .db-header {
   height: var(--header-height);
   background: var(--bg-header);
@@ -385,7 +334,6 @@ body {
   position: sticky;
   top: 0;
   z-index: 50;
-  transition: background 0.3s, border-color 0.3s;
 }
 
 .db-header-left {
@@ -441,7 +389,6 @@ body {
   border-radius: var(--radius-sm);
   padding: 5px 12px;
   min-width: 160px;
-  transition: background 0.3s, border-color 0.3s;
 }
 
 .db-search-box input {
@@ -451,7 +398,7 @@ body {
   font-size: 12px;
   color: var(--text-primary);
   width: 100%;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 .db-search-box input::placeholder {
@@ -485,26 +432,6 @@ body {
   border-color: var(--accent);
 }
 
-/* Theme toggle */
-.db-theme-toggle {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-input);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 15px;
-  transition: all 0.2s;
-}
-
-.db-theme-toggle:hover {
-  background: var(--accent-light);
-  border-color: var(--accent);
-}
-
 .db-header-user {
   display: flex;
   align-items: center;
@@ -523,7 +450,7 @@ body {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #983EF5, #FF6584);
+  background: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -538,7 +465,6 @@ body {
   color: var(--text-primary);
 }
 
-/* ── Content ─────────────────────────────────────────────────── */
 .db-content {
   flex: 1;
   padding: 22px 24px;
@@ -552,7 +478,6 @@ body {
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 1px solid var(--border);
-  transition: background 0.3s, border-color 0.3s;
   box-shadow: var(--shadow-card);
 }
 
@@ -578,7 +503,7 @@ body {
   cursor: pointer;
   padding: 3px 8px;
   border-radius: 5px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--border-strong);
   transition: background 0.15s;
 }
 
@@ -586,7 +511,7 @@ body {
   background: var(--accent-light);
 }
 
-/* ── Metric / stat card ──────────────────────────────────────── */
+/* ── Metric / stat card — flat, light gray, no border (matches reference) ── */
 .db-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -595,20 +520,17 @@ body {
 }
 
 .db-stat-card {
-  background: var(--bg-card);
+  background: var(--bg-stat);
   border-radius: var(--radius-card);
-  border: 1px solid var(--border);
+  border: none;
   padding: 16px 18px;
-  box-shadow: var(--shadow-card);
-  transition: background 0.3s, border-color 0.3s;
+  box-shadow: none;
 }
 
 .db-stat-label {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
   margin-bottom: 8px;
 }
 
@@ -621,7 +543,7 @@ body {
 }
 
 .db-stat-change {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -639,43 +561,6 @@ body {
 .db-stat-sparkline {
   height: 38px;
   margin-top: 10px;
-}
-
-/* ── Donut / circular stat ───────────────────────────────────── */
-.db-donut-card {
-  background: var(--bg-card);
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-card);
-  transition: background 0.3s;
-}
-
-.db-donut-label {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 8px;
-  align-self: flex-start;
-}
-
-.db-donut-center-val {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.db-donut-center-sub {
-  font-size: 9px;
-  color: var(--text-primary);
-  text-align: center;
-  margin-top: 2px;
 }
 
 /* ── 2-col and 3-col grids ───────────────────────────────────── */
@@ -714,12 +599,53 @@ body {
   border: 1px solid var(--border);
   padding: 16px 18px;
   box-shadow: var(--shadow-card);
-  transition: background 0.3s;
 }
 
 .db-chart-wrap {
   position: relative;
   width: 100%;
+}
+
+/* ── Progress bar (used for status breakdown, like "Users by Role") ── */
+.db-progress-row {
+  margin-bottom: 14px;
+}
+
+.db-progress-row:last-child {
+  margin-bottom: 0;
+}
+
+.db-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.db-progress-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.db-progress-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.db-progress-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.db-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--chart-bar);
+  transition: width 0.4s ease;
 }
 
 /* ── Table card ─────────────────────────────────────────────── */
@@ -775,20 +701,6 @@ body {
   font-weight: 600;
 }
 
-/* ── Progress bar ────────────────────────────────────────────── */
-.db-progress-bar {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--bg-input);
-  overflow: hidden;
-}
-
-.db-progress-fill {
-  height: 100%;
-  border-radius: 2px;
-  transition: width 0.4s ease;
-}
-
 /* ── Badge / pill ────────────────────────────────────────────── */
 .db-badge {
   display: inline-flex;
@@ -815,6 +727,16 @@ body {
 .db-badge.done {
   background: var(--red-bg);
   color: var(--red);
+}
+
+.db-badge.info {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.db-badge.single {
+  background: var(--purple-bg);
+  color: var(--purple);
 }
 
 .db-badge-dot {
@@ -880,22 +802,41 @@ body {
   background: var(--bg-card-hover) !important;
 }
 
-.ant-table-thead > tr > th {
+.ant-table-thead>tr>th {
   background: var(--bg-input) !important;
-  font-size: 11px !important;
+  font-size: 10px !important;
   font-weight: 700 !important;
   color: var(--text-muted) !important;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   border-right: none !important;
   border-bottom: 1px solid var(--border) !important;
+  padding: 9px 12px !important;
+  /* ← was likely the antd default ~16px 16px, now reduced */
+
 }
 
-.ant-table-tbody > tr > td {
+.ant-table-tbody>tr>td {
   background: var(--bg-card) !important;
   color: var(--text-primary) !important;
   border-bottom: 1px solid var(--border) !important;
   border-right: none !important;
+  padding: 10px 12px !important;
+  /* ← add this to shrink row height */
+
+}
+
+.ant-table-tbody>tr.ant-table-measure-row {
+  height: 0 !important;
+  line-height: 0 !important;
+}
+
+.ant-table-tbody>tr.ant-table-measure-row>td {
+  padding: 0 !important;
+  border: none !important;
+  height: 0 !important;
+  line-height: 0 !important;
+  visibility: hidden;
 }
 
 .ant-table {
@@ -925,12 +866,10 @@ body {
   fill: var(--text-primary) !important;
 }
 
-/* Pagination total text */
 .ant-pagination-total-text {
-  color: var(--text-muted) !important;
+  color: var(--text-primary) !important;
 }
 
-/* Page size dropdown */
 .ant-select-selector {
   background: var(--bg-input) !important;
   border-color: var(--border) !important;
@@ -941,6 +880,11 @@ body {
   color: var(--text-muted) !important;
 }
 
-.ant-pagination-total-text {
-  color: var(--text-primary) !important;
+.ant-input-affix-wrapper:hover {
+  border-color: var(--text-muted) !important;
+}
+
+.ant-input-affix-wrapper-focused,
+.ant-input-affix-wrapper:focus {
+  border-color: var(--text-muted) !important;
 }

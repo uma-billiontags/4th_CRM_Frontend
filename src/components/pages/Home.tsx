@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 import {
   Building2, BarChart3, Wallet, ShieldCheck, Megaphone, Activity,
-  ArrowRight, CheckCircle2, Sparkles,
+  ArrowRight, CheckCircle2,
 } from "lucide-react";
-import { useTheme } from "../hooks/useTheme"; // ← adjust path as needed
 
 const features = [
   { icon: Building2, title: "Client Management", desc: "Centralised client records, contacts, addresses & onboarding workflows." },
@@ -23,8 +22,6 @@ const stats = [
 const navLinks = ["Features", "About", "Services", "Contact"];
 
 export default function Home() {
-  const { theme, toggleTheme } = useTheme(); // ← persistent theme
-
   return (
     <div style={{
       minHeight: "100vh",
@@ -38,67 +35,42 @@ export default function Home() {
         position: "sticky", top: 0, zIndex: 100,
         background: "var(--bg-header)",
         borderBottom: "1px solid var(--border)",
-        backdropFilter: "blur(12px)",
       }}>
         <div style={{
           maxWidth: 1200, margin: "0 auto",
-          height: 56, padding: "0 24px",
+          height: 64, padding: "0 24px",
           display: "flex", alignItems: "center", justifyContent: "space-between",
         }}>
 
           {/* Logo */}
-          <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
-            <div className="db-logo-icon">B</div>
-            <span style={{ fontWeight: 800, fontSize: 14, color: "var(--accent)", letterSpacing: "-0.02em" }}>
-              BILLION <span style={{ color: "var(--text-primary)" }}>TAGS</span>
+          <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 4 }}>
+            <span style={{ fontWeight: 800, fontSize: 20, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
+              Billion
+            </span>
+            <span style={{ fontWeight: 700, fontSize: 10, color: "var(--text-primary)", position: "relative", bottom: -2 }}>
+              Tags
             </span>
           </Link>
 
           {/* Nav links */}
-          <nav style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <nav style={{ display: "flex", alignItems: "center", gap: 28 }}>
             {navLinks.map((n) => (
-              <a key={n} href={n === "Features" ? "#features" : "#"} style={{ textDecoration: "none" }}>
-                <div className="db-tab">{n}</div>
+              <a key={n} href={n === "Features" ? "#features" : "#"} style={{
+                textDecoration: "none", fontSize: 14, fontWeight: 500,
+                color: "var(--text-primary)",
+              }}>
+                {n}
               </a>
             ))}
           </nav>
 
-          {/* Right: theme toggle + Login + Register */}
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-
-            {/* ── Theme Toggle ── */}
-            <button
-              onClick={toggleTheme}
-              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              style={{
-                width: 32, height: 32,
-                borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border)",
-                background: "var(--bg-input)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                cursor: "pointer", fontSize: 15,
-                transition: "all 0.2s",
-                color: "var(--text-secondary)",
-                flexShrink: 0,
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.borderColor = "var(--accent)";
-                e.currentTarget.style.background = "var(--accent-light)";
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.borderColor = "var(--border)";
-                e.currentTarget.style.background = "var(--bg-input)";
-              }}
-            >
-              {theme === "dark" ? "☀️" : "🌙"}
-            </button>
-
-            {/* Login */}
+          {/* Right: Login + Register (no theme toggle) */}
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <Link to="/login" style={{ textDecoration: "none" }}>
               <button style={{
-                height: 32, padding: "0 14px",
+                height: 38, padding: "0 18px",
                 background: "var(--bg-input)", border: "1px solid var(--border)",
-                borderRadius: "var(--radius-sm)", fontSize: 12, fontWeight: 600,
+                borderRadius: 20, fontSize: 13, fontWeight: 600,
                 color: "var(--text-primary)", cursor: "pointer",
                 fontFamily: "'Poppins', sans-serif",
                 transition: "all 0.15s",
@@ -106,22 +78,20 @@ export default function Home() {
                 onMouseEnter={e => (e.currentTarget.style.borderColor = "var(--accent)")}
                 onMouseLeave={e => (e.currentTarget.style.borderColor = "var(--border)")}
               >
-                Login
+                Sign In
               </button>
             </Link>
 
-            {/* Register */}
             <Link to="/onboarding" style={{ textDecoration: "none" }}>
               <button style={{
-                height: 32, padding: "0 14px",
+                height: 38, padding: "0 18px",
                 background: "var(--accent)", border: "none",
-                borderRadius: "var(--radius-sm)", fontSize: 12, fontWeight: 600,
+                borderRadius: 20, fontSize: 13, fontWeight: 600,
                 color: "#fff", cursor: "pointer",
                 fontFamily: "'Poppins', sans-serif",
-                boxShadow: "0 0 16px rgba(152,62,245,0.35)",
                 transition: "opacity 0.15s",
               }}
-                onMouseEnter={e => (e.currentTarget.style.opacity = "0.88")}
+                onMouseEnter={e => (e.currentTarget.style.opacity = "0.85")}
                 onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
               >
                 Register
@@ -133,56 +103,38 @@ export default function Home() {
 
       {/* ── Hero ────────────────────────────────────────────────── */}
       <section style={{
-        background: "linear-gradient(160deg, var(--bg-page) 0%, var(--bg-sidebar) 60%, var(--bg-page) 100%)",
+        background: "var(--bg-page)",
         borderBottom: "1px solid var(--border)",
-        position: "relative", overflow: "hidden",
+        position: "relative",
       }}>
-        {/* Glow blobs */}
-        <div style={{
-          position: "absolute", top: -120, left: "50%", transform: "translateX(-50%)",
-          width: 700, height: 400,
-          background: "radial-gradient(ellipse, rgba(152,62,245,0.12) 0%, transparent 70%)",
-          pointerEvents: "none",
-        }} />
-        <div style={{
-          position: "absolute", bottom: -80, right: "10%",
-          width: 350, height: 350,
-          background: "radial-gradient(ellipse, rgba(255,101,132,0.07) 0%, transparent 70%)",
-          pointerEvents: "none",
-        }} />
-
         <div style={{
           maxWidth: 1200, margin: "0 auto",
-          padding: "72px 24px 80px",
+          padding: "88px 24px 96px",
           textAlign: "center", position: "relative",
         }}>
 
-          {/* Badge */}
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 6,
-            padding: "4px 14px", borderRadius: 20,
-            background: "rgba(152,62,245,0.12)", border: "1px solid rgba(152,62,245,0.25)",
-            fontSize: 11, fontWeight: 600, color: "var(--accent)",
-            marginBottom: 24, letterSpacing: "0.04em",
-          }}>
-            <Sparkles size={12} /> Trusted by 400+ enterprise teams
-          </div>
-
-          {/* Headline */}
+          {/* Headline — plain black, no gradient */}
           <h1 style={{
-            fontSize: "clamp(32px, 5vw, 52px)", fontWeight: 800,
-            lineHeight: 1.08, letterSpacing: "-0.03em",
-            color: "var(--text-primary)", maxWidth: 760, margin: "0 auto 20px",
+            fontSize: "clamp(36px, 5.5vw, 58px)", fontWeight: 800,
+            lineHeight: 1.06, letterSpacing: "-0.03em",
+            color: "var(--text-primary)", maxWidth: 820, margin: "0 auto 8px",
           }}>
-            The CRM{" "}
-            <span style={{
-              background: "linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%)",
-              WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            }}>
-              Automation Platform
-            </span>{" "}
-            built for enterprise operations.
+            The CRM Automation
           </h1>
+          <h1 style={{
+            fontSize: "clamp(36px, 5.5vw, 58px)", fontWeight: 800,
+            lineHeight: 1.06, letterSpacing: "-0.03em",
+            color: "var(--text-primary)", maxWidth: 820, margin: "0 auto 20px",
+          }}>
+            Platform built for enterprise operations.
+          </h1>
+
+          {/* Underline accent */}
+          <div style={{
+            width: 260, height: 3, borderRadius: 2,
+            background: "var(--accent)",
+            margin: "0 auto 28px",
+          }} />
 
           {/* Subheading */}
           <p style={{
@@ -192,20 +144,19 @@ export default function Home() {
             Manage clients, campaigns, billing and approvals on a single governed surface — with audit trails, RBAC and live monitoring out of the box.
           </p>
 
-          {/* CTAs */}
+          {/* CTAs — black solid + outline, matching reference */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
             <Link to="/portal" style={{ textDecoration: "none" }}>
               <button style={{
-                height: 44, padding: "0 24px",
+                height: 46, padding: "0 26px",
                 background: "var(--accent)", border: "none",
-                borderRadius: "var(--radius-card)", fontSize: 13, fontWeight: 700,
+                borderRadius: 24, fontSize: 14, fontWeight: 700,
                 color: "#fff", cursor: "pointer",
                 display: "flex", alignItems: "center", gap: 8,
                 fontFamily: "'Poppins', sans-serif",
-                boxShadow: "0 0 24px rgba(152,62,245,0.4)",
                 transition: "opacity 0.15s",
               }}
-                onMouseEnter={e => (e.currentTarget.style.opacity = "0.88")}
+                onMouseEnter={e => (e.currentTarget.style.opacity = "0.85")}
                 onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
               >
                 Open User Portal <ArrowRight size={15} />
@@ -213,9 +164,9 @@ export default function Home() {
             </Link>
             <Link to="/admin" style={{ textDecoration: "none" }}>
               <button style={{
-                height: 44, padding: "0 24px",
-                background: "var(--bg-card)", border: "1px solid var(--border-strong)",
-                borderRadius: "var(--radius-card)", fontSize: 13, fontWeight: 600,
+                height: 46, padding: "0 26px",
+                background: "#fff", border: "1px solid var(--border-strong)",
+                borderRadius: 24, fontSize: 14, fontWeight: 600,
                 color: "var(--text-primary)", cursor: "pointer",
                 fontFamily: "'Poppins', sans-serif",
                 transition: "border-color 0.15s",
@@ -235,7 +186,7 @@ export default function Home() {
           }}>
             {stats.map((s) => (
               <div key={s.k} className="db-stat-card" style={{ minWidth: 160, textAlign: "left" }}>
-                <div style={{ fontSize: 22, fontWeight: 800, color: "var(--accent)", letterSpacing: "-0.02em" }}>{s.k}</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>{s.k}</div>
                 <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 4 }}>{s.v}</div>
               </div>
             ))}
@@ -247,7 +198,7 @@ export default function Home() {
       <section id="features" style={{ maxWidth: 1200, margin: "0 auto", padding: "72px 24px" }}>
         <div style={{ marginBottom: 40 }}>
           <div style={{
-            fontSize: 10, fontWeight: 700, color: "var(--accent)",
+            fontSize: 10, fontWeight: 700, color: "var(--text-secondary)",
             letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 8,
           }}>
             Platform
@@ -267,8 +218,8 @@ export default function Home() {
               className="db-card"
               style={{ padding: "22px 22px 20px", transition: "all 0.2s", cursor: "default" }}
               onMouseEnter={e => {
-                (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(152,62,245,0.35)";
-                (e.currentTarget as HTMLDivElement).style.boxShadow = "0 0 24px rgba(152,62,245,0.1)";
+                (e.currentTarget as HTMLDivElement).style.borderColor = "var(--accent)";
+                (e.currentTarget as HTMLDivElement).style.boxShadow = "0 4px 20px rgba(0,0,0,0.06)";
               }}
               onMouseLeave={e => {
                 (e.currentTarget as HTMLDivElement).style.borderColor = "var(--border)";
@@ -277,9 +228,9 @@ export default function Home() {
             >
               <div style={{
                 width: 38, height: 38, borderRadius: "var(--radius-sm)",
-                background: "rgba(152,62,245,0.12)", border: "1px solid rgba(152,62,245,0.2)",
+                background: "var(--accent-light)", border: "1px solid var(--border-strong)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                marginBottom: 14, color: "var(--accent)",
+                marginBottom: 14, color: "var(--text-primary)",
               }}>
                 <f.icon size={17} />
               </div>
@@ -303,8 +254,8 @@ export default function Home() {
       {/* ── CTA Banner ───────────────────────────────────────────── */}
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px 72px" }}>
         <div style={{
-          background: "linear-gradient(135deg, rgba(152,62,245,0.15) 0%, rgba(255,101,132,0.08) 100%)",
-          border: "1px solid rgba(152,62,245,0.25)",
+          background: "var(--bg-input)",
+          border: "1px solid var(--border)",
           borderRadius: "var(--radius-card)",
           padding: "40px 36px",
           display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -326,10 +277,9 @@ export default function Home() {
               color: "#fff", cursor: "pointer",
               display: "flex", alignItems: "center", gap: 8,
               fontFamily: "'Poppins', sans-serif",
-              boxShadow: "0 0 20px rgba(152,62,245,0.35)",
               transition: "opacity 0.15s", whiteSpace: "nowrap",
             }}
-              onMouseEnter={e => (e.currentTarget.style.opacity = "0.88")}
+              onMouseEnter={e => (e.currentTarget.style.opacity = "0.85")}
               onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
             >
               Get Started Free <ArrowRight size={14} />

@@ -274,26 +274,29 @@ async function readVideoMeta(file: File): Promise<{ dimensions: string; aspect_r
     });
 }
 
-// ── StatCard ──────────────────────────────────────────────────────────────────
-function StatCard({ label, value, color, icon, active, onClick }: {
-    label: string; value: number; color: string;
-    icon: string; active: boolean; onClick: () => void;
+// ── StatCard — flat style matching Platform Overview cards ───────────────────
+function StatCard({ label, value, changeLabel, changeType, active, onClick }: {
+    label: string; value: number; changeLabel: string;
+    changeType: "up" | "down" | "neutral"; active: boolean; onClick: () => void;
 }) {
     return (
-        <div onClick={onClick} style={{
-            background: "var(--bg-card)",
-            borderRadius: "var(--radius-card)",
-            padding: "20px",
-            border: active ? `2px solid ${color}` : `1px solid var(--border)`,
-            boxShadow: active ? `0 0 0 3px ${color}22, var(--shadow-card)` : "var(--shadow-card)",
-            cursor: "pointer", transition: "all 0.18s", position: "relative", overflow: "hidden",
-        }}>
-            {active && <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: color, borderRadius: "14px 14px 0 0" }} />}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-                <span style={{ fontSize: 11, color: active ? color : "var(--text-muted)", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" }}>{label}</span>
-                <div style={{ width: 36, height: 36, borderRadius: 9, background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>{icon}</div>
+        <div
+            onClick={onClick}
+            className="db-stat-card"
+            style={{
+                cursor: "pointer",
+                border: active ? "1px solid var(--text-muted)" : "2px solid transparent",
+                transition: "border-color 0.15s",
+            }}
+        >
+            <div className="db-stat-label">{label}</div>
+            <div className="db-stat-value">{value}</div>
+            <div
+                className={`db-stat-change ${changeType === "neutral" ? "" : changeType}`}
+                style={changeType === "neutral" ? { color: "var(--text-muted)" } : undefined}
+            >
+                {changeLabel}
             </div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: color, letterSpacing: "-1px", lineHeight: 1 }}>{value}</div>
         </div>
     );
 }
@@ -670,7 +673,7 @@ function LineItemEditor({ li, index, campaignStart, campaignEnd, onUpdate, onRem
                             {isVideo ? "Add Video" : "Add Image"}
                         </Button>
                         <Button size="small" icon={<CodeOutlined />} onClick={() => addCreative("third_party")}
-                            style={{ fontSize: 11, fontWeight: 600, height: 28, color: "var(--accent-2)", borderColor: "var(--accent-2)", background: "rgba(255,101,132,0.1)", borderRadius: 6 }}>
+                            style={{ fontSize: 11, fontWeight: 600, height: 28, color: "var(--purple)", borderColor: "var(--purple)", background: "var(--purple-bg)", borderRadius: 6 }}>
                             3rd Party
                         </Button>
                     </div>
@@ -1104,51 +1107,68 @@ export default function All_Campaigns() {
         {
             title: "Campaign ID", dataIndex: "campaign_id", key: "campaign_id", width: 140, fixed: "left",
             render: (id: string | null) => id ? (
-                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--accent)", background: "var(--accent-light)", padding: "3px 8px", borderRadius: 6 }}>{id}</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "var(--blue)", background: "var(--blue-bg)", border: "1px solid var(--blue)", padding: "2px 10px", borderRadius: 6, display: "inline-block", whiteSpace: "nowrap" }}>{id}</span>
             ) : (
                 <span style={{ fontSize: 11, fontWeight: 600, color: "var(--amber)", background: "var(--amber-bg)", padding: "3px 8px", borderRadius: 6, border: `1px dashed var(--amber)` }}>Pending Approval</span>
             ),
         },
-        { title: "Client Campaign ID", dataIndex: "client_campaign_ID", key: "client_campaign_ID", width: 160, render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
-        { title: "Purchase Order ID", dataIndex: "purchase_order_ID", key: "purchase_order_ID", width: 160, render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
+        { title: "Client Campaign ID", dataIndex: "client_campaign_ID", key: "client_campaign_ID", width: 160, render: (v: string) => <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-secondary)" }}>{v || "—"}</span> },
+        { title: "Purchase Order ID", dataIndex: "purchase_order_ID", key: "purchase_order_ID", width: 160, render: (v: string) => <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-secondary)" }}>{v || "—"}</span> },
         { title: "Campaign Name", dataIndex: "campaign_name", key: "campaign_name", width: 200, render: (name: string) => <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>{name || "—"}</span> },
-        { title: "Advertiser", dataIndex: "advertiser", key: "advertiser", width: 160, render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
-        { title: "Company", dataIndex: "client_name", key: "client_name", width: 160, render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
-        { title: "Type", dataIndex: "campaign_type", key: "campaign_type", width: 150, render: (v: string) => v ? <Tag color="purple" style={{ fontSize: 11 }}>{v}</Tag> : <span style={{ color: "var(--text-muted)" }}>—</span> },
-        { title: "Objective", dataIndex: "objective", key: "objective", width: 180, render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
-        { title: "Buying Type", dataIndex: "buying_type", key: "buying_type", width: 180, render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
-        { title: "Start Date", dataIndex: "start_date", key: "start_date", width: 130, render: (v: string) => v ? <span style={{ fontSize: 12, color: "var(--text-primary)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
-        { title: "End Date", dataIndex: "end_date", key: "end_date", width: 130, render: (v: string) => v ? <span style={{ fontSize: 12, color: "var(--text-primary)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
+        { title: "Advertiser", dataIndex: "advertiser", key: "advertiser", width: 160, render: (v: string) => <span style={{ fontSize: 12, fontWeight: 500,color: "var(--text-secondary)" }}>{v || "—"}</span> },
+        { title: "Company", dataIndex: "client_name", key: "client_name", width: 160, render: (v: string) => <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-secondary)" }}>{v || "—"}</span> },
         {
-            title: "Campaign State", key: "campaign_state", width: 140,
-            render: (_: any, record: Campaign) => {
-                const isActive = isActiveCampaign(record);
-                const isClosed = isClosedCampaign(record);
-                const cfg = isActive
-                    ? { color: "var(--green)", label: "Active" }
-                    : isClosed
-                        ? { color: "var(--red)", label: "Closed" }
-                        : { color: "var(--amber)", label: "Upcoming" };
-                return (
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 10px", borderRadius: 20, background: `${cfg.color}18`, border: `1px solid ${cfg.color}`, fontSize: 10, fontWeight: 700, color: cfg.color, letterSpacing: "0.06em", textTransform: "uppercase" }}>
-                        <span style={{ width: 5, height: 5, borderRadius: "50%", background: cfg.color }} />{cfg.label}
-                    </span>
-                );
-            },
+            title: "Type", dataIndex: "campaign_type", key: "campaign_type", width: 150,
+            render: (v: string) => v ? (
+                <span style={{ fontSize: 11, fontWeight: 600, color: "var(--purple)", background: "var(--purple-bg)", padding: "3px 9px", borderRadius: 6, display: "inline-block", whiteSpace: "nowrap" }}>{v}</span>
+            ) : <span style={{ fontSize: 12, color: "var(--text-muted)" }}>—</span>,
         },
+        { title: "Objective", dataIndex: "objective", key: "objective", width: 180, render: (v: string) => <span style={{ fontSize: 12,fontWeight: 500, color: "var(--text-secondary)" }}>{v || "—"}</span> },
+        { title: "Buying Type", dataIndex: "buying_type", key: "buying_type", width: 180, render: (v: string) => <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-secondary)" }}>{v || "—"}</span> },
+        { title: "Start Date", dataIndex: "start_date", key: "start_date", width: 130, render: (v: string) => v ? <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-primary)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
+        { title: "End Date", dataIndex: "end_date", key: "end_date", width: 130, render: (v: string) => v ? <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-primary)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
+       {
+    title: "Campaign State", key: "campaign_state", width: 140,
+    render: (_: any, record: Campaign) => {
+        const isActive = isActiveCampaign(record);
+        const isClosed = isClosedCampaign(record);
+        const cfg = isActive
+            ? { color: "var(--green)", background: "var(--green-bg)", label: "Active" }
+            : isClosed
+                ? { color: "var(--red)", background: "var(--red-bg)", label: "Closed" }
+                : { color: "var(--amber)", background: "var(--amber-bg)", label: "Upcoming" };
+        return (
+            <span style={{
+                display: "inline-flex", alignItems: "center", gap: 5,
+                padding: "3px 10px", borderRadius: 20,
+                background: cfg.background,           // ← fixed: use the valid token
+                border: `1px solid ${cfg.color}`,
+                fontSize: 10, fontWeight: 700, color: cfg.color,
+                letterSpacing: "0.06em", textTransform: "uppercase",
+            }}>
+                <span style={{ width: 5, height: 5, borderRadius: "50%", background: cfg.color }} />
+                {cfg.label}
+            </span>
+        );
+    },
+},
         {
             title: "Line Items", key: "line_items", width: 100,
-            render: (_: any, record: Campaign) => <Tag color="blue" style={{ fontSize: 11 }}>{record.line_items?.length ?? 0} item{(record.line_items?.length ?? 0) !== 1 ? "s" : ""}</Tag>,
+            render: (_: any, record: Campaign) => (
+                <span style={{ fontSize: 11, fontWeight: 600, color: "var(--blue)", background: "var(--blue-bg)", padding: "3px 9px", borderRadius: 6, display: "inline-block", whiteSpace: "nowrap" }}>
+                    {record.line_items?.length ?? 0} item{(record.line_items?.length ?? 0) !== 1 ? "s" : ""}
+                </span>
+            ),
         },
-        { title: "Created", dataIndex: "created_at", key: "created_at", width: 130, render: (v: string) => v ? <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
+        { title: "Created", dataIndex: "created_at", key: "created_at", width: 130, render: (v: string) => v ? <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-muted)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
         {
             title: "Actions", key: "actions", width: 320, fixed: "right",
             render: (_: any, record: Campaign) => (
                 <div style={{ display: "flex", gap: 6 }}>
                     <Button size="small" icon={<EyeOutlined />} onClick={() => navigate(`/campaign/${record.campaign_id}`)} disabled={!record.campaign_id}
-                        style={{ fontSize: 11, fontWeight: 600, color: "var(--accent)", background: "var(--accent-light)", border: `1px solid var(--accent)`, borderRadius: 6 }}>View</Button>
+                        style={{ fontSize: 11, fontWeight: 600, color: "var(--text-primary)", background: "var(--accent-light)", border: `1px solid var(--border-strong)`, borderRadius: 6 }}>View</Button>
                     <Button size="small" icon={<EditOutlined />} onClick={() => setEditCampaign(record)}
-                        style={{ fontSize: 11, fontWeight: 600, color: "var(--text-primary)", background: "var(--bg-input)", border: `1px solid var(--border)`, borderRadius: 6 }}>Edit</Button>
+                        style={{ fontSize: 11, fontWeight: 600, color: "var(--blue)", background: "var(--blue-bg)", border: `1px solid var(--blue)`, borderRadius: 6 }}>Edit</Button>
                     {record.approval_status !== "approved" ? (
                         <Button size="small" onClick={() => handleApproveCampaign(record)}
                             style={{ fontSize: 11, fontWeight: 600, color: "var(--green)", background: "var(--green-bg)", border: `1px solid var(--green)`, borderRadius: 6 }}>✓ Approve</Button>
@@ -1173,7 +1193,12 @@ export default function All_Campaigns() {
         { title: "End Date", dataIndex: "end_date", key: "end_date", render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
         {
             title: "Ad Format", dataIndex: "ad_format", key: "ad_format",
-            render: (v: string | string[]) => { const formats = Array.isArray(v) ? v : (v ? [v] : []); return formats.length > 0 ? formats.map((f: string) => <Tag key={f} color="blue" style={{ fontSize: 10 }}>{f}</Tag>) : <span style={{ color: "var(--text-muted)" }}>—</span>; },
+            render: (v: string | string[]) => {
+                const formats = Array.isArray(v) ? v : (v ? [v] : []);
+                return formats.length > 0 ? formats.map((f: string) => (
+                    <span key={f} style={{ fontSize: 10, fontWeight: 600, color: "var(--blue)", background: "var(--blue-bg)", padding: "2px 7px", borderRadius: 5, marginRight: 4, display: "inline-block" }}>{f}</span>
+                )) : <span style={{ color: "var(--text-muted)" }}>—</span>;
+            },
         },
         { title: "Impressions", dataIndex: "impressions", key: "impressions", render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-primary)" }}>{v ? Number(v).toLocaleString("en-IN") : "—"}</span> },
     ];
@@ -1181,10 +1206,15 @@ export default function All_Campaigns() {
     return (
         <div>
             {/* ── Page Header ── */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
+            <div style={{
+                display: "flex", justifyContent: "space-between",
+                alignItems: "center", marginBottom: 18, borderBottom: "1px solid var(--border)", paddingBottom: 8,
+            }}>
                 <div>
-                    <h1 style={{ fontSize: 20, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>All Campaigns</h1>
-                    <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "4px 0 0", fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+                    <h1 style={{ fontSize: 17, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
+                        All Campaigns
+                    </h1>
+                    <p style={{ fontSize: 9, color: "var(--text-muted)", margin: "4px 0 0", fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase" }}>
                         MANAGE & TRACK ALL CLIENT CAMPAIGNS
                     </p>
                 </div>
@@ -1192,10 +1222,17 @@ export default function All_Campaigns() {
                     <Button
                         onClick={() => navigate('/campaign_create', { state: { adminMode: true } })}
                         style={{
-                            borderRadius: 9, border: "none",
-                            background: "var(--accent)", color: "#fff",
-                            fontSize: 13, fontWeight: 700,
-                            boxShadow: `0 4px 14px var(--accent) 44`,
+                            borderRadius: 9,
+                            border: "none",
+                            background: "var(--accent)",
+                            color: "#fff",
+                            fontSize: 12,
+                            fontWeight: 700,
+                            padding: "8px 16px",
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
                         }}
                     >
                         <PlusOutlined /> Add New Campaign
@@ -1203,25 +1240,46 @@ export default function All_Campaigns() {
                 </div>
             </div>
 
-            {/* ── Stat Cards ── */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14, marginBottom: 20 }}>
-                <StatCard label="Total Campaigns" value={totalCount} color="var(--accent)" icon="📊" active={cardFilter === "all"} onClick={() => setCardFilter("all")} />
-                <StatCard label="Active Campaigns" value={activeCount} color="var(--green)" icon="🟢" active={cardFilter === "active"} onClick={() => setCardFilter(cardFilter === "active" ? "all" : "active")} />
-                <StatCard label="Closed Campaigns" value={closedCount} color="var(--red)" icon="🔴" active={cardFilter === "closed"} onClick={() => setCardFilter(cardFilter === "closed" ? "all" : "closed")} />
+            {/* ── Stat Cards — flat style matching Platform Overview ── */}
+            <div className="db-stat-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+                <StatCard
+                    label="Total Campaigns"
+                    value={totalCount}
+                    changeLabel={`${activeCount} active now`}
+                    changeType="up"
+                    active={cardFilter === "all"}
+                    onClick={() => setCardFilter("all")}
+                />
+                <StatCard
+                    label="Active Campaigns"
+                    value={activeCount}
+                    changeLabel="Currently running"
+                    changeType="up"
+                    active={cardFilter === "active"}
+                    onClick={() => setCardFilter(cardFilter === "active" ? "all" : "active")}
+                />
+                <StatCard
+                    label="Closed Campaigns"
+                    value={closedCount}
+                    changeLabel={closedCount > 0 ? "Past end date" : "None closed"}
+                    changeType={closedCount > 0 ? "down" : "neutral"}
+                    active={cardFilter === "closed"}
+                    onClick={() => setCardFilter(cardFilter === "closed" ? "all" : "closed")}
+                />
             </div>
 
             {cardFilter !== "all" && (
-                <div style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ marginBottom: 12, marginTop: 4, display: "flex", alignItems: "center", gap: 8 }}>
                     <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Filtered by:</span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 12px", borderRadius: 20, background: cardFilter === "active" ? "var(--green-bg)" : "var(--red-bg)", border: `1px solid ${cardFilter === "active" ? "var(--green)" : "var(--red)"}`, fontSize: 11, fontWeight: 700, color: cardFilter === "active" ? "var(--green)" : "var(--red)" }}>
-                        {cardFilter === "active" ? "🟢 Active Campaigns" : "🔴 Closed Campaigns"}
-                        <button onClick={() => setCardFilter("all")} style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", fontSize: 12, padding: 0 }}>✕</button>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 12px", borderRadius: 5, background: cardFilter === "active" ? "var(--green-bg)" : "var(--red-bg)", border: `1px solid ${cardFilter === "active" ? "var(--green)" : "var(--red)"}`, fontSize: 9, fontWeight: 600, color: cardFilter === "active" ? "var(--green)" : "var(--red)" }}>
+                        {cardFilter === "active" ? "Active Campaigns" : "Closed Campaigns"}
+                        <button onClick={() => setCardFilter("all")} style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", fontSize: 8, padding: 0 }}>✕</button>
                     </span>
                 </div>
             )}
 
             {/* ── Search Bar ── */}
-            <div style={{ background: "var(--bg-card)", borderRadius: 12, padding: "14px 18px", border: `1px solid var(--border)`, marginBottom: 16, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <div style={{ marginBottom: 16, marginTop: 4, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <Input placeholder="Search by name, ID, advertiser, company…"
                     prefix={<SearchOutlined style={{ color: "var(--text-muted)" }} />}
                     value={search} onChange={e => setSearch(e.target.value)} allowClear
@@ -1230,8 +1288,36 @@ export default function All_Campaigns() {
                     <Option value="all">All Types</Option>
                     {uniqueTypes.map(t => <Option key={t} value={t}>{t}</Option>)}
                 </Select>
-                <Button onClick={fetchCampaigns} icon={<ReloadOutlined />}
-                    style={{ height: 36, borderRadius: 8, border: `1px solid var(--border)`, background: "var(--bg-input)", color: "var(--text-muted)", fontSize: 12, fontWeight: 600 }}>Refresh</Button>
+                <Button
+                    onClick={fetchCampaigns}
+                    icon={<ReloadOutlined />}
+                    style={{
+                        height: 36,
+                        borderRadius: 8,
+                        border: "1px solid var(--text-muted)",
+                        background: "var(--bg-input)",
+                        color: "var(--text-secondary)",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 6,
+                        paddingInline: 14,
+                        transition: "background 0.15s, color 0.15s, border-color 0.15s",
+                    }}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.background = "var(--accent-light)";
+                        e.currentTarget.style.color = "var(--accent)";
+                        e.currentTarget.style.borderColor = "var(--accent)";
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "var(--bg-input)";
+                        e.currentTarget.style.color = "var(--text-secondary)";
+                        e.currentTarget.style.borderColor = "var(--border)";
+                    }}
+                >
+                    Refresh
+                </Button>
                 <span style={{ fontSize: 12, color: "var(--text-muted)", marginLeft: "auto" }}>{filtered.length} of {campaigns.length} campaigns</span>
             </div>
 

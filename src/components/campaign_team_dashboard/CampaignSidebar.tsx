@@ -1,9 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, FileText, Settings, LogOut } from 'lucide-react';
 
-const BLUE  = '#2563EB';
-const WHITE = '#FFFFFF';
-
 const CAMPAIGN_NAV = [
   {
     g: 'WORKSPACE',
@@ -30,7 +27,8 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
     <aside style={{
       width: collapsed ? 64 : 240,
       minHeight: '100vh',
-      background: '#0F172A',
+      background: 'var(--bg-sidebar)',
+      borderRight: '1px solid var(--border)',
       display: 'flex', flexDirection: 'column',
       position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 100,
       transition: 'width 0.25s cubic-bezier(.4,0,.2,1)',
@@ -42,20 +40,20 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
         height: 64, display: 'flex', alignItems: 'center',
         justifyContent: collapsed ? 'center' : 'space-between',
         padding: collapsed ? '0 14px' : '0 16px',
-        borderBottom: '1px solid rgba(255,255,255,0.07)', flexShrink: 0,
+        borderBottom: '1px solid var(--border)', flexShrink: 0,
       }}>
         {!collapsed && (
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
             <div style={{
-              width: 32, height: 32, borderRadius: '50%', background: BLUE,
+              width: 32, height: 32, borderRadius: '50%', background: 'var(--accent)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: WHITE, fontSize: 12, fontWeight: 800, flexShrink: 0,
+              color: '#fff', fontSize: 12, fontWeight: 800, flexShrink: 0,
             }}>{avatarInitials}</div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: WHITE, letterSpacing: '-0.3px' }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
                 {displayName}
               </div>
-              <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.3)', fontWeight: 600, letterSpacing: '0.1em' }}>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.1em' }}>
                 CAMPAIGN PLATFORM
               </div>
             </div>
@@ -64,9 +62,9 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
 
         {collapsed && (
           <div style={{
-            width: 34, height: 34, borderRadius: 9, background: BLUE,
+            width: 34, height: 34, borderRadius: 9, background: 'var(--accent)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 13, fontWeight: 900, color: WHITE,
+            fontSize: 13, fontWeight: 900, color: '#fff',
           }}>{avatarInitials}</div>
         )}
 
@@ -76,10 +74,10 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
             position: collapsed ? 'absolute' : 'relative',
             right: collapsed ? 8 : 'auto', top: collapsed ? 20 : 'auto',
             width: 26, height: 26, borderRadius: 6,
-            border: '1px solid rgba(255,255,255,0.12)',
-            background: 'rgba(255,255,255,0.06)',
+            border: '1px solid var(--border)',
+            background: 'var(--bg-input)',
             cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 14, color: 'rgba(255,255,255,0.4)', flexShrink: 0,
+            fontSize: 14, color: 'var(--text-secondary)', flexShrink: 0,
           }}
         >
           {collapsed ? '›' : '‹'}
@@ -93,7 +91,7 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
             {!collapsed && (
               <div style={{
                 fontSize: 9, fontWeight: 700,
-                color: 'rgba(255,255,255,0.25)',
+                color: 'var(--text-muted)',
                 letterSpacing: '0.12em',
                 padding: '10px 10px 4px',
                 textTransform: 'uppercase',
@@ -111,12 +109,13 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
                     borderRadius: 8, cursor: 'pointer',
                     fontSize: 13, fontWeight: active ? 600 : 400,
                     marginBottom: 1,
-                    color: active ? WHITE : 'rgba(255,255,255,0.45)',
-                    background: active ? BLUE : 'transparent',
+                    color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    background: active ? 'var(--accent-light)' : 'transparent',
+                    borderLeft: active ? '3px solid var(--text-primary)' : '3px solid transparent',
                     whiteSpace: 'nowrap',
                     transition: 'all 0.15s',
                   }}>
-                    <Icon size={15} style={{ flexShrink: 0, opacity: active ? 1 : 0.6 }} />
+                    <Icon size={15} style={{ flexShrink: 0, opacity: active ? 1 : 0.7 }} />
                     {!collapsed && <span>{label}</span>}
                   </div>
                 </Link>
@@ -128,7 +127,7 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
 
       {/* Footer */}
       <div style={{
-        borderTop: '1px solid rgba(255,255,255,0.07)',
+        borderTop: '1px solid var(--border)',
         padding: collapsed ? '10px 8px' : '10px',
         flexShrink: 0,
       }}>
@@ -136,16 +135,16 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
           <div style={{
             display: 'flex', alignItems: 'center', gap: 10,
             padding: '10px', borderRadius: 10,
-            background: 'rgba(255,255,255,0.05)', marginBottom: 6,
+            background: 'var(--bg-input)', marginBottom: 6,
           }}>
             <div style={{
-              width: 32, height: 32, borderRadius: '50%', background: BLUE,
+              width: 32, height: 32, borderRadius: '50%', background: 'var(--accent)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: WHITE, fontSize: 12, fontWeight: 800, flexShrink: 0,
+              color: '#fff', fontSize: 12, fontWeight: 800, flexShrink: 0,
             }}>{avatarInitials}</div>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 600, color: WHITE }}>{displayName}</div>
-              <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.35)' }}>CAMPAIGN TEAM</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{displayName}</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>CAMPAIGN TEAM</div>
             </div>
           </div>
         )}
@@ -154,7 +153,7 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
           <div style={{
             display: 'flex', alignItems: 'center', gap: 8,
             padding: collapsed ? '9px' : '7px 10px', borderRadius: 8,
-            color: 'rgba(255,255,255,0.35)', fontSize: 12, fontWeight: 500,
+            color: 'var(--text-muted)', fontSize: 12, fontWeight: 500,
             cursor: 'pointer', marginBottom: 3,
             justifyContent: collapsed ? 'center' : 'flex-start',
           }}>
@@ -166,7 +165,7 @@ export default function CampaignSidebar({ collapsed, onToggle }: CampaignSidebar
           <div style={{
             display: 'flex', alignItems: 'center', gap: 8,
             padding: collapsed ? '9px' : '7px 10px', borderRadius: 8,
-            color: 'rgba(248,113,113,0.85)', fontSize: 12, fontWeight: 600,
+            color: 'var(--red)', fontSize: 12, fontWeight: 600,
             cursor: 'pointer',
             justifyContent: collapsed ? 'center' : 'flex-start',
           }}>

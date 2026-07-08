@@ -13,7 +13,6 @@ import type {
 import { getExampleNumber, isSupportedCountry } from "libphonenumber-js";
 import examples from "libphonenumber-js/mobile/examples";
 import { useNavigate } from "react-router-dom";
-import { useTheme } from "../hooks/useTheme";
 
 const { TextArea } = Input;
 const { Text } = Typography;
@@ -780,7 +779,6 @@ function useLocationData() {
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function Onboarding() {
   const [form] = Form.useForm();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("basic");
@@ -1025,7 +1023,7 @@ export default function Onboarding() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="db-root" data-theme={theme} style={{ flexDirection: "column" }}>
+    <div className="db-root" style={{ flexDirection: "column" }}>
 
       {/* Scoped Ant Design token overrides for dark/light */}
       <style>{`
@@ -1153,14 +1151,6 @@ export default function Onboarding() {
           </span>
           <span style={{ fontSize: 11, color: "var(--text-muted)" }}>/ New Client Onboarding</span>
         </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {/* Theme toggle */}
-          <div className="db-theme-toggle" onClick={toggleTheme}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
-            {theme === "dark" ? "☀️" : "🌙"}
-          </div>
-        </div>
       </header>
 
       {/* ── Page body ────────────────────────────────────────────────────── */}
@@ -1176,7 +1166,7 @@ export default function Onboarding() {
               <ArrowLeftOutlined style={{ fontSize: 12 }} />
             </button>
             <div>
-              <h1 style={{ fontSize: 20, fontWeight: 700, color: "var(--text-primary)", margin: "0 0 4px", letterSpacing: "-0.02em" }}>
+              <h1 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)", margin: "0 0 4px", letterSpacing: "-0.02em" }}>
                 Add New Client
               </h1>
               <p style={{ margin: 0, fontSize: 11, color: "var(--text-muted)" }}>Create a new client profile with all required details</p>

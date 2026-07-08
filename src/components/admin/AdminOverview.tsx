@@ -2,41 +2,11 @@ import { useEffect, useState } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
 import type { AdminOutletContext } from "./AdminLayout";
 import {
-  PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, BarChart, Bar,
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import { RocketOutlined } from "@ant-design/icons";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
-
-// ── Pull palette from CSS ──────────────────────────────────────
-function useChartColors() {
-  const [colors, setColors] = useState({
-    accent: "",
-    pink: "",
-    teal: "",
-    amber: "",
-    purple: "",
-    green: "",
-    red: "",
-  });
-
-  useEffect(() => {
-    const cs = getComputedStyle(document.documentElement);
-
-    setColors({
-      accent: cs.getPropertyValue("--color-accent").trim(),
-      pink: cs.getPropertyValue("--color-pink").trim(),
-      teal: cs.getPropertyValue("--color-teal").trim(),
-      amber: cs.getPropertyValue("--color-amber").trim(),
-      purple: cs.getPropertyValue("--color-purple").trim(),
-      green: cs.getPropertyValue("--color-green").trim(),
-      red: cs.getPropertyValue("--color-red").trim(),
-    });
-  }, []);
-
-  return colors;
-}
 
 const customTooltipStyle = {
   background: "var(--bg-card)",
@@ -44,7 +14,7 @@ const customTooltipStyle = {
   borderRadius: 8,
   fontSize: 11,
   color: "var(--text-primary)",
-  boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
+  boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
 };
 
 // ── Interfaces ────────────────────────────────────────────────
@@ -91,100 +61,60 @@ function StatusPill({ status }: { status: string }) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// DONUT CARD — exact same style as the Devices card
-// Used for: Client approval, Campaign approval, Sub-campaign status
+// FLAT METRIC CARD — matches "Total Revenue / Active Campaigns" style
 // ─────────────────────────────────────────────────────────────
-interface DonutSlice {
-  name: string;
-  value: number;
-  color: string;
-}
-
-function DonutStatCard({
+function MetricCard({
   label,
-  centerValue,
-  centerSub,
-  slices,
+  value,
+  changeLabel,
+  changeType,
 }: {
   label: string;
-  centerValue: number | string;
-  centerSub: string;
-  slices: DonutSlice[];
+  value: number | string;
+  changeLabel: string;
+  changeType: "up" | "down" | "neutral";
 }) {
-  const total = slices.reduce((s, d) => s + d.value, 0);
-
   return (
-    <div className="db-donut-card">
-      <div className="db-donut-label">{label}</div>
-
-      {total === 0 ? (
-        <div style={{ padding: "16px 0", textAlign: "center", fontSize: 11, color: "var(--text-muted)" }}>
-          No data yet
-        </div>
-      ) : (
-        <ResponsiveContainer width="100%" height={110}>
-          <PieChart>
-            <Pie
-              data={slices}
-              dataKey="value"
-              cx="50%"
-              cy="50%"
-              innerRadius={32}
-              outerRadius={46}
-              paddingAngle={2}
-              startAngle={90}
-              endAngle={-270}
-            >
-              {slices.map((s, i) => (
-                <Cell key={i} fill={s.color} stroke="none" />
-              ))}
-            </Pie>
-            <Tooltip
-              contentStyle={customTooltipStyle}
-              formatter={(v, name) => {
-                const n = typeof v === "number" ? v : Number(v) || 0;
-                return [`${n} (${Math.round((n / total) * 100)}%)`, String(name)];
-              }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-      )}
-
-      {/* Center number overlay */}
-      <div style={{ textAlign: "center", marginTop: -8 }}>
-        <div className="db-donut-center-val">{centerValue}</div>
-        <div className="db-donut-center-sub">{centerSub}</div>
-      </div>
-
-      {/* Compact legend */}
-      <div style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: "4px 10px",
-        marginTop: 10,
-        justifyContent: "center",
-      }}>
-        {slices.map((s) => (
-          <div key={s.name} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-            <span style={{
-              width: 7, height: 7, borderRadius: "50%",
-              background: s.color, flexShrink: 0,
-            }} />
-            <span style={{ fontSize: 10, color: "var(--text-primary)" }}>
-              {s.name}
-            </span>
-            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-primary)" }}>
-              {s.value}
-            </span>
-          </div>
-        ))}
+    <div className="db-stat-card">
+      <div className="db-stat-label">{label}</div>
+      <div className="db-stat-value">{value}</div>
+      <div className={`db-stat-change ${changeType === "neutral" ? "" : changeType}`}
+        style={changeType === "neutral" ? { color: "var(--text-muted)" } : undefined}
+      >
+        {changeLabel}
       </div>
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────
-// CAMPAIGNS OVER TIME
+// PROGRESS ROW — matches "Users by Role" style (gray bar, no color coding)
+// ─────────────────────────────────────────────────────────────
+function ProgressRow({
+  label,
+  value,
+  max,
+}: {
+  label: string;
+  value: number;
+  max: number;
+}) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  return (
+    <div className="db-progress-row">
+      <div className="db-progress-top">
+        <span className="db-progress-label">{label}</span>
+        <span className="db-progress-value">{value}</span>
+      </div>
+      <div className="db-progress-bar">
+        <div className="db-progress-fill" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// CAMPAIGNS OVER TIME — cumulative series for the area chart
 // ─────────────────────────────────────────────────────────────
 function buildCampaignTimeSeries(campaigns: CampaignRaw[]) {
   const counts: Record<string, number> = {};
@@ -199,7 +129,7 @@ function buildCampaignTimeSeries(campaigns: CampaignRaw[]) {
   let cumulative = 0;
   return sorted.map(({ label, count }) => {
     cumulative += count;
-    return { label, count, cumulative };
+    return { label, cumulative };
   });
 }
 
@@ -209,7 +139,6 @@ function buildCampaignTimeSeries(campaigns: CampaignRaw[]) {
 export default function AdminOverview() {
   const { counts } = useOutletContext<AdminOutletContext>();
   const navigate = useNavigate();
-  const C = useChartColors();
 
   const [campaigns, setCampaigns] = useState<CampaignRaw[]>([]);
   const [_loading, setLoading] = useState(true);
@@ -250,17 +179,6 @@ export default function AdminOverview() {
   const pendingCampaigns = campaigns.length - approvedCampaigns;
   const pendingClients = counts.total - counts.approved;
 
-  // Campaigns per client (top 5)
-  const clientCampaignMap: Record<string, number> = {};
-  campaigns.forEach((c) => {
-    clientCampaignMap[c.client_name] = (clientCampaignMap[c.client_name] || 0) + 1;
-  });
-  const clientSliceColors = [C.accent, C.teal, C.pink, C.amber, C.purple];
-  const clientSlices: DonutSlice[] = Object.entries(clientCampaignMap)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([name, value], i) => ({ name, value, color: clientSliceColors[i] }));
-
   const recent = [...campaigns]
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .slice(0, 5);
@@ -270,198 +188,107 @@ export default function AdminOverview() {
     padding: "11px 16px", borderBottom: "1px solid var(--border)", cursor: "pointer",
   };
 
-  const statusBarData = [
-    { name: "Live", value: live.length, color: C.accent },
-    { name: "Upcoming", value: upcoming.length, color: C.pink },
-    { name: "Paused", value: paused.length, color: C.teal },
-    { name: "Completed", value: completed.length, color: C.red },
-  ];
-
   return (
     <div>
       {/* ── Header ─────────────────────────────────────────── */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 18,
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: 20, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>Platform Overview</h1>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-          }}
-        >
-          <p
-            style={{
-              fontSize: 11,
-              color: "var(--text-muted)",
-              fontWeight: 500,
-              margin: 0,
-            }}
-          >
+      <div style={{
+        display: "flex", justifyContent: "space-between",
+        alignItems: "center", marginBottom: 18, borderBottom: "1px solid var(--border)", paddingBottom: 8, 
+      }}>
+        <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
+          Platform Overview
+        </h1>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <p style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 500, margin: 0 }}>
             {lastUpdated ? `Last updated ${lastUpdated}` : "Loading..."}
           </p>
-
-          <button
-            onClick={fetchCampaigns}
-            className="db-card-action"
-            style={{ background: "var(--bg-input)" }}
-          >
+          <button onClick={fetchCampaigns} className="db-card-action" style={{ background: "var(--bg-input)" }}>
             ↻ Refresh
           </button>
         </div>
       </div>
 
+      {/* ── Flat metric cards (screenshot 1 style) ──────────── */}
       <div className="db-stat-grid">
-
-        {/* IDEA 1 — Client approval status */}
-        <DonutStatCard
-          label="🏢 Clients"
-          centerValue={counts.total}
-          centerSub="Total clients"
-          slices={[
-            { name: "Approved", value: counts.approved, color: C.accent },
-            { name: "Pending", value: pendingClients, color: C.pink },
-          ]}
+        <MetricCard
+          label="Total Clients"
+          value={counts.total}
+          changeLabel={`${counts.approved} approved`}
+          changeType="up"
         />
-
-        {/* IDEA 2 — Campaign approval status */}
-        <DonutStatCard
-          label="📋 Campaigns"
-          centerValue={campaigns.length}
-          centerSub="Total campaigns"
-          slices={[
-            { name: "Approved", value: approvedCampaigns, color: C.accent },
-            { name: "Pending", value: pendingCampaigns, color: C.amber },
-          ]}
+        <MetricCard
+          label="Pending Clients"
+          value={pendingClients}
+          changeLabel={pendingClients > 0 ? "Needs review" : "All clear"}
+          changeType={pendingClients > 0 ? "down" : "up"}
         />
-
-        {/* IDEA 3 — Sub-campaign status breakdown */}
-        <DonutStatCard
-          label="📦 Sub Campaigns"
-          centerValue={totalLI}
-          centerSub="Total sub campaigns"
-          slices={[
-            { name: "Live", value: live.length, color: C.accent },
-            { name: "Upcoming", value: upcoming.length, color: C.amber },
-            { name: "Paused", value: paused.length, color: C.red },
-            { name: "Completed", value: completed.length, color: C.pink },
-          ]}
+        <MetricCard
+          label="Total Campaigns"
+          value={campaigns.length}
+          changeLabel={`${approvedCampaigns} approved`}
+          changeType="up"
         />
-
-        {/* IDEA 4 — Campaigns per client */}
-        <DonutStatCard
-          label="👥 By Client"
-          centerValue={Object.keys(clientCampaignMap).length}
-          centerSub="Active clients"
-          slices={clientSlices.length > 0 ? clientSlices : [
-            { name: "No data", value: 1, color: "var(--border-strong)" },
-          ]}
+        <MetricCard
+          label="Sub Campaigns"
+          value={totalLI}
+          changeLabel={`${live.length} live now`}
+          changeType={live.length > 0 ? "up" : "neutral"}
         />
       </div>
 
       <div className="db-grid-2" style={{ marginBottom: 18 }}>
-        {/* Campaigns Over Time */}
+
+        {/* ── Campaigns Over Time — black line, gray fill (screenshot 2 style) ── */}
         <div className="db-chart-card">
           <div className="db-card-header">
             <span className="db-card-title">Campaigns Over Time</span>
-            <div style={{ display: "flex", gap: 6 }}>
-              <span className="db-card-action">This year</span>
-            </div>
+            <span className="db-card-action">This year</span>
           </div>
 
-          {/* Mini stats row — like SESSIONS / USERS / NEW */}
-          <div style={{ display: "flex", gap: 18, padding: "4px 18px 10px" }}>
-            {[
-              { label: "Total", value: campaigns.length, color: C.accent },
-              { label: "Approved", value: approvedCampaigns, color: C.pink },
-              { label: "Pending", value: pendingCampaigns, color: C.teal },
-            ].map((s) => (
-              <div key={s.label}>
-                <div style={{ fontSize: 9, color: "var(--text-primary)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                  {s.label}
-                </div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: s.color }}>{s.value}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="db-chart-wrap" style={{ height: 130 }}>
+          <div className="db-chart-wrap" style={{ height: 220 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={timeSeriesData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+              <AreaChart data={timeSeriesData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={C.accent} stopOpacity={0.4} />
-                    <stop offset="100%" stopColor={C.accent} stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={C.pink} stopOpacity={0.3} />
-                    <stop offset="100%" stopColor={C.pink} stopOpacity={0} />
+                  <linearGradient id="cgNeutral" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--chart-fill-strong)" />
+                    <stop offset="100%" stopColor="var(--chart-fill-soft)" />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-primary)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: "var(--text-primary)" }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: "var(--text-secondary)" }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={customTooltipStyle} />
-                <Area type="monotone" dataKey="cumulative" stroke={C.accent} strokeWidth={2} fill="url(#cg1)"
+                <Area
+                  type="monotone"
+                  dataKey="cumulative"
+                  stroke="var(--chart-line)"
+                  strokeWidth={2}
+                  fill="url(#cgNeutral)"
+                  dot={{ r: 4, fill: "var(--bg-card)", stroke: "var(--chart-line)", strokeWidth: 2 }}
+                  activeDot={{ r: 5 }}
                 />
-                <Area type="monotone" dataKey="count" stroke={C.pink} strokeWidth={2} fill="url(#cg2)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Sub-Campaign Status Bar */}
+        {/* ── Sub-Campaign breakdown — gray progress bars ("Users by Role" style) ── */}
         <div className="db-chart-card">
           <div className="db-card-header">
             <span className="db-card-title">Sub-Campaign Status</span>
             <span className="db-card-action">Current</span>
           </div>
 
-          {/* Mini stats row */}
-          <div style={{ display: "flex", gap: 18, padding: "4px 18px 10px" }}>
-            {[
-              { label: "Live", value: live.length, color: C.accent },
-              { label: "Upcoming", value: upcoming.length, color: C.pink },
-              { label: "Paused", value: paused.length, color: C.teal },
-              { label: "Completed", value: completed.length, color: C.red },
-            ].map((s) => (
-              <div key={s.label}>
-                <div style={{ fontSize: 9, color: "var(--text-primary)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                  {s.label}
-                </div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: s.color }}>{s.value}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="db-chart-wrap" style={{ height: 130 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={statusBarData} margin={{ top: 5, right: 20, left: -20, bottom: 0 }} barCategoryGap="30%">
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--text-primary)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: "var(--text-primary)" }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={customTooltipStyle} />
-                <Bar dataKey="value" radius={[5, 5, 0, 0]}>
-                  {statusBarData.map((d, i) => (
-                    <Cell key={i} fill={d.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+          <div style={{ padding: "10px 18px 4px" }}>
+            <ProgressRow label="Live" value={live.length} max={totalLI} />
+            <ProgressRow label="Upcoming" value={upcoming.length} max={totalLI} />
+            <ProgressRow label="Paused" value={paused.length} max={totalLI} />
+            <ProgressRow label="Completed" value={completed.length} max={totalLI} />
           </div>
         </div>
-
       </div>
 
-      {/* ── Row 5: Recent campaigns ──────────────────────────── */}
+      {/* ── Recent campaigns ──────────────────────────────────── */}
       <div className="db-chart-card" style={{ padding: 0, overflow: "hidden", marginBottom: 18 }}>
         <div className="db-card-header" style={{ padding: "12px 16px" }}>
           <span className="db-card-title" style={{ textTransform: "none", flex: 1 }}>
@@ -481,16 +308,10 @@ export default function AdminOverview() {
           >
             <div style={{
               width: 25, height: 25, borderRadius: 8,
-              background: "var(--color-accent)",
+              background: "var(--accent)",
               display: "flex", alignItems: "center", justifyContent: "center",
-
             }}>
-              <RocketOutlined
-                style={{
-                  fontSize: 12,
-                  color: "#FFFFFF",
-                }}
-              />
+              <RocketOutlined style={{ fontSize: 12, color: "#FFFFFF" }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{

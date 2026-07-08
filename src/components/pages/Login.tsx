@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, ArrowRight } from "lucide-react";
-import { useTheme } from "../hooks/useTheme";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function Login() {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -45,12 +42,6 @@ export default function Login() {
       localStorage.setItem("client_id", data.user.client_id || "");
       localStorage.setItem("user_source", data.user.source || "");
       localStorage.setItem("client_name", data.user.client_name || data.user.username || "");
-
-      if (remember) {
-        localStorage.setItem("remembered_email", email.trim());
-      } else {
-        localStorage.removeItem("remembered_email");
-      }
 
       const role = data.user.role.toLowerCase();
       const redirectMap: Record<string, string> = {
@@ -93,17 +84,17 @@ export default function Login() {
         flexDirection: "column",
         justifyContent: "space-between",
       }}>
-        {/* Glow blobs */}
+        {/* Glow blobs — neutral gray instead of purple */}
         <div style={{
           position: "absolute", bottom: -140, right: -100,
           width: 420, height: 420, borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(152,62,245,0.25) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(17,17,17,0.06) 0%, transparent 70%)",
           pointerEvents: "none",
         }} />
         <div style={{
           position: "absolute", top: "30%", left: -100,
           width: 300, height: 300, borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(152,62,245,0.15) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(17,17,17,0.04) 0%, transparent 70%)",
           pointerEvents: "none",
         }} />
 
@@ -152,8 +143,8 @@ export default function Login() {
               <div key={t} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{
                   width: 20, height: 20, borderRadius: "50%",
-                  background: "rgba(152,62,245,0.15)",
-                  border: "1px solid rgba(152,62,245,0.3)",
+                  background: "var(--accent-light)",
+                  border: "1px solid var(--border-strong)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   flexShrink: 0,
                 }}>
@@ -177,39 +168,7 @@ export default function Login() {
         flexDirection: "column",
         background: "var(--bg-page)",
       }}>
-        {/* Top bar with theme toggle */}
-        <div style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          padding: "16px 24px",
-          borderBottom: "1px solid var(--border)",
-        }}>
-          <button
-            onClick={toggleTheme}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-            style={{
-              width: 32, height: 32,
-              borderRadius: "var(--radius-sm)",
-              border: "1px solid var(--border)",
-              background: "var(--bg-input)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              cursor: "pointer", fontSize: 15,
-              transition: "all 0.2s",
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.borderColor = "var(--accent)";
-              e.currentTarget.style.background = "var(--accent-light)";
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.borderColor = "var(--border)";
-              e.currentTarget.style.background = "var(--bg-input)";
-            }}
-          >
-            {theme === "dark" ? "☀️" : "🌙"}
-          </button>
-        </div>
-
-        {/* Centered form */}
+        {/* Centered form (no theme toggle bar) */}
         <div style={{
           flex: 1,
           display: "flex",
@@ -239,7 +198,7 @@ export default function Login() {
                 padding: "10px 14px",
                 borderRadius: "var(--radius-sm)",
                 background: "var(--red-bg)",
-                border: "1px solid rgba(248,113,113,0.25)",
+                border: "1px solid rgba(226,75,74,0.25)",
                 color: "var(--red)",
                 fontSize: 12, fontWeight: 500,
                 display: "flex", alignItems: "flex-start", gap: 8,
@@ -270,31 +229,6 @@ export default function Login() {
                 onChange={setPassword}
               />
 
-              {/* Remember + Forgot */}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <label style={{
-                  display: "flex", alignItems: "center", gap: 7,
-                  fontSize: 12, color: "var(--text-secondary)", cursor: "pointer",
-                }}>
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                    style={{ accentColor: "var(--accent)", cursor: "pointer" }}
-                  />
-                  Remember me
-                </label>
-                <a href="#" style={{
-                  fontSize: 12, color: "var(--accent)",
-                  fontWeight: 600, textDecoration: "none",
-                }}
-                  onMouseEnter={e => (e.currentTarget.style.textDecoration = "underline")}
-                  onMouseLeave={e => (e.currentTarget.style.textDecoration = "none")}
-                >
-                  Forgot password?
-                </a>
-              </div>
-
               {/* Submit button */}
               <button
                 onClick={handleSignIn}
@@ -308,11 +242,10 @@ export default function Login() {
                   color: "#fff", cursor: loading ? "not-allowed" : "pointer",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                   fontFamily: "'Poppins', sans-serif",
-                  boxShadow: loading ? "none" : "0 0 20px rgba(152,62,245,0.35)",
                   transition: "opacity 0.15s",
                   opacity: loading ? 0.7 : 1,
                 }}
-                onMouseEnter={e => { if (!loading) e.currentTarget.style.opacity = "0.88"; }}
+                onMouseEnter={e => { if (!loading) e.currentTarget.style.opacity = "0.85"; }}
                 onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
               >
                 {loading ? (
@@ -421,7 +354,7 @@ function LoginField({
             outline: "none",
             fontFamily: "'Poppins', sans-serif",
             transition: "border-color 0.15s",
-            boxShadow: focused ? "0 0 0 3px rgba(152,62,245,0.12)" : "none",
+            boxShadow: focused ? "0 0 0 3px rgba(17,17,17,0.08)" : "none",
             boxSizing: "border-box",
           }}
         />

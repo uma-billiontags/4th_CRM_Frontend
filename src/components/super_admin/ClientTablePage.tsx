@@ -135,10 +135,13 @@ export default function ClientTablePage({
           style={{
             fontSize: 11,
             fontWeight: 700,
-            color: "var(--accent)",
-            background: "var(--accent-light)",
-            padding: "3px 8px",
-            borderRadius: 5,
+             color: "var(--blue)",
+        background: "var(--blue-bg)",
+        border: "1px solid var(--blue)",
+            padding: "2px 10px",
+            borderRadius: 6,
+            display: "inline-block",
+            whiteSpace: "nowrap",
           }}
         >
           {id}
@@ -182,27 +185,51 @@ export default function ClientTablePage({
       title: "Company Type",
       dataIndex: "company_type",
       key: "company_type",
-      width: 130,
-      render: (v: string) => (
-        <span style={{
-          fontSize: 12,
-          fontWeight: 600,
-          color: "var(--text-primary)"
-        }}>{v || "—"}</span>
-      ),
+      width: 150,
+      render: (v: string) =>
+        v ? (
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              color: "var(--purple)",
+              background: "var(--purple-bg)",
+              padding: "3px 9px",
+              borderRadius: 6,
+              display: "inline-block",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {v}
+          </span>
+        ) : (
+          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>—</span>
+        ),
     },
     {
       title: "Agency Type",
       dataIndex: "agency_type",
       key: "agency_type",
       width: 120,
-      render: (v: string) => (
-        <span style={{
-          fontSize: 12,
-          fontWeight: 600,
-          color: "var(--text-primary)"
-        }}>{v || "—"}</span>
-      ),
+      render: (v: string) =>
+        v ? (
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              color: "var(--amber)",
+              background: "var(--amber-bg)",
+              padding: "3px 9px",
+              borderRadius: 6,
+              display: "inline-block",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {v}
+          </span>
+        ) : (
+          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>—</span>
+        ),
     },
     {
       title: "City",
@@ -210,11 +237,9 @@ export default function ClientTablePage({
       key: "city",
       width: 100,
       render: (v: string) => (
-        <span style={{
-          fontSize: 12,
-          fontWeight: 600,
-          color: "var(--text-primary)"
-        }}>{v || "—"}</span>
+        <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-secondary)" }}>
+          {v || "—"}
+        </span>
       ),
     },
     {
@@ -223,11 +248,9 @@ export default function ClientTablePage({
       key: "submitted_at",
       width: 120,
       render: (v: string) => (
-        <span style={{
-          fontSize: 12,
-          fontWeight: 600,
-          color: "var(--text-primary)"
-        }}>{fmt(v)}</span>
+        <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-secondary)" }}>
+          {fmt(v)}
+        </span>
       ),
     },
     {
@@ -245,33 +268,53 @@ export default function ClientTablePage({
       render: (_: any, c: Client) => (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {/* View */}
-          <Button size="small" onClick={() => setSelectedClient(c)} style={{
-            fontSize: 11, fontWeight: 600,
-            color: "var(--accent)",
-            background: "var(--accent-light)",
-            border: "1px solid var(--accent)",
-            borderRadius: 6,
-          }}>View</Button>
-
+          <Button
+            size="small"
+            onClick={() => setSelectedClient(c)}
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              color: "var(--text-primary)",
+              background: "var(--accent-light)",
+              border: "1px solid var(--border-strong)",
+              borderRadius: 6,
+            }}
+          >
+            View
+          </Button>
 
           {/* Pending actions */}
           {c.status === "pending" && (
             <>
-              <Button size="small" onClick={() => onApprove(c.id)} style={{
-                fontSize: 11, fontWeight: 600,
-                color: "var(--green)",
-                background: "var(--green-bg)",
-                border: "1px solid var(--green)",
-                borderRadius: 6,
-              }}>Approve</Button>
+              <Button
+                size="small"
+                onClick={() => onApprove(c.id)}
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: "var(--green)",
+                  background: "var(--green-bg)",
+                  border: "1px solid var(--green)",
+                  borderRadius: 6,
+                }}
+              >
+                Approve
+              </Button>
 
-              <Button size="small" onClick={() => onReject(c.id)} style={{
-                fontSize: 11, fontWeight: 600,
-                color: "var(--red)",
-                background: "var(--red-bg)",
-                border: "1px solid var(--red)",
-                borderRadius: 6,
-              }}>Reject</Button>
+              <Button
+                size="small"
+                onClick={() => onReject(c.id)}
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: "var(--red)",
+                  background: "var(--red-bg)",
+                  border: "1px solid var(--red)",
+                  borderRadius: 6,
+                }}
+              >
+                Reject
+              </Button>
             </>
           )}
 
@@ -286,10 +329,12 @@ export default function ClientTablePage({
                 setCredMsg("");
               }}
               style={{
-                fontSize: 11, fontWeight: 600, borderRadius: 6,
-                background: sentClients.has(c.id) ? "var(--green-bg)" : "var(--accent-light)",
-                border: sentClients.has(c.id) ? "1px solid var(--green)" : "1px solid var(--accent)",
-                color: sentClients.has(c.id) ? "var(--green)" : "var(--accent)",
+                fontSize: 11,
+                fontWeight: 600,
+                borderRadius: 6,
+                background: sentClients.has(c.id) ? "var(--green-bg)" : "var(--blue-bg)",
+                border: sentClients.has(c.id) ? "1px solid var(--green)" : "1px solid var(--blue)",
+                color: sentClients.has(c.id) ? "var(--green)" : "var(--blue)",
               }}
             >
               {sentClients.has(c.id) ? "Sent Credential" : "Send Credential"}
@@ -303,11 +348,46 @@ export default function ClientTablePage({
   return (
     <div>
       {/* ── Page Header ── */}
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>{title}</h1>
-        <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "4px 0 0", fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase" }}>
-          {subtitle}
-        </p>
+      <div style={{
+        display: "flex", justifyContent: "space-between",
+        alignItems: "center", marginBottom: 18, borderBottom: "1px solid var(--border)", paddingBottom: 8,
+      }}>
+        <div>
+          <h1 style={{ fontSize: 17, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
+            {title}
+          </h1>
+          <p
+            style={{
+              fontSize: 9,
+              color: "var(--text-muted)",
+              margin: "4px 0 0",
+              fontWeight: 500,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+            }}
+          >
+            {subtitle}
+          </p>
+        </div>
+
+        <Button
+          onClick={() => navigate('/onboarding')}
+          style={{
+            borderRadius: 9,
+            border: "none",
+            background: "var(--accent)",
+            color: "#fff",
+            fontSize: 12,
+            fontWeight: 700,
+            padding: "8px 16px",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+          }}
+        >
+          <PlusOutlined /> Add New Client
+        </Button>
       </div>
 
       {/* ── Search + Count ── */}
@@ -319,41 +399,33 @@ export default function ClientTablePage({
           onChange={(e) => setSearch(e.target.value)}
           allowClear
           style={{
-            flex: 1, maxWidth: 360, height: 38, padding: "0 14px",
+            flex: 1,
+            maxWidth: 360,
+            height: 35,
+            padding: "0 14px",
             background: "var(--bg-input)",
-            border: "1px solid var(--border)",
+            border: "1px solid var(--accent-light)",
             borderRadius: 9,
             color: "var(--text-primary)",
-            fontSize: 13, outline: "none",
+            fontSize: 13,
+            outline: "none",
           }}
         />
-        <Button
-          onClick={() => navigate('/onboarding')}
-          style={{
-            borderRadius: 9, border: "none",
-            background: "var(--accent)",
-            color: "#fff",
-            fontSize: 13, fontWeight: 700,
-            padding: "8px 16px", cursor: "pointer",
-          }}
-        >
-          <PlusOutlined />  Add New Client
-        </Button>
-        <span
-          style={{ fontSize: 12, color: "var(--text-muted)", marginLeft: "auto" }}
-        >
+        <span style={{ fontSize: 12, color: "var(--text-muted)", marginLeft: "auto" }}>
           {filtered.length} client{filtered.length !== 1 ? "s" : ""}
         </span>
       </div>
 
       {/* ── Ant Design Table ── */}
-      <div style={{
-        background: "var(--bg-card)",
-        borderRadius: 14,
-        border: "1px solid var(--border)",
-        overflow: "hidden",
-        boxShadow: "var(--shadow-card)",
-      }}>
+      <div
+        style={{
+          background: "var(--bg-card)",
+          borderRadius: 14,
+          border: "1px solid var(--border)",
+          overflow: "hidden",
+          boxShadow: "var(--shadow-card)",
+        }}
+      >
         <Table
           columns={columns}
           dataSource={filtered}
@@ -363,8 +435,7 @@ export default function ClientTablePage({
             pageSize: 10,
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50"],
-            showTotal: (total, range) =>
-              `${range[0]}–${range[1]} of ${total} clients`,
+            showTotal: (total, range) => `${range[0]}–${range[1]} of ${total} clients`,
             style: { padding: "12px 16px", color: "var(--text-primary)" },
           }}
           rowClassName={() => "client-table-row"}
@@ -403,9 +474,7 @@ export default function ClientTablePage({
         destroyOnClose
         title={
           <div>
-            <div
-              style={{ fontSize: 16, fontWeight: 700, color: "var(--text-primary)" }}
-            >
+            <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text-primary)" }}>
               Send Credentials
             </div>
             <div style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 400, marginTop: 2 }}>
@@ -439,7 +508,7 @@ export default function ClientTablePage({
                   background: "var(--bg-input)",
                   border: `1px solid var(--border)`,
                   fontSize: 13,
-                  color: "var(--texgt-muted)",
+                  color: "var(--text-muted)",
                   fontWeight: 500,
                 }}
               >
@@ -485,13 +554,7 @@ export default function ClientTablePage({
             )}
 
             {/* Footer Buttons */}
-            <div
-              style={{
-                display: "flex",
-                gap: 10,
-                justifyContent: "flex-end",
-              }}
-            >
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
               <Button
                 onClick={() => {
                   setCredClient(null);

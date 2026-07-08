@@ -59,6 +59,7 @@ import Admin_All_Invoices from "./components/admin/All_Invoices";
 import Admin_Pacing_Details from "./components/admin/Pacing_Details";
 import New_UI_Mainpage from "./components/New_UI_Mainpage";
 import Invoice_Download from "./components/super_admin/Invoice_Download";
+import Leads from "./components/super_admin/Leads";
 
 function App() {
   return (
@@ -122,6 +123,7 @@ function App() {
           <Route path="under-pacing" element={<Superadmin_Pacing_Details />} />
           <Route path="over-pacing" element={<Superadmin_Pacing_Details />} />
           <Route path="invoice_download" element={<Invoice_Download />} />
+          <Route path="leads" element={<Leads />} />
         </Route>
 
         {/* Admin */}
