@@ -176,7 +176,6 @@ export default function AdminOverview() {
   const totalLI = allLineItems.length;
 
   const approvedCampaigns = campaigns.filter((c) => c.approval_status === "approved").length;
-  const pendingCampaigns = campaigns.length - approvedCampaigns;
   const pendingClients = counts.total - counts.approved;
 
   const recent = [...campaigns]
