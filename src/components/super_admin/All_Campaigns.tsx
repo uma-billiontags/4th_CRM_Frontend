@@ -952,10 +952,10 @@ function DvIdCell({ lineItemId, initialValue }: { lineItemId: string; initialVal
             <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <input ref={inputRef} value={value} onChange={e => setValue(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") setEditing(false); }}
-                    style={{ height: 28, padding: "0 8px", borderRadius: 6, border: `1px solid var(--accent)`, fontSize: 12, width: 120, outline: "none", background: "var(--accent-light)", color: "var(--text-primary)" }}
+                    style={{ height: 28, padding: "0 8px", borderRadius: 6, border: `1px solid var(--green)`, fontSize: 12, width: 120, outline: "none", background: "var(--green-bg)", color: "var(--green)" }}
                     placeholder="Enter DV ID" />
-                <Button size="small" loading={saving} onClick={handleSave} style={{ height: 26, borderRadius: 6, fontSize: 11, background: "var(--accent)", color: "#fff", border: "none", fontWeight: 600 }}>Save</Button>
-                <Button size="small" onClick={() => { setEditing(false); setValue(initialValue || ""); }} style={{ height: 26, borderRadius: 6, fontSize: 11, border: `1px solid var(--border)`, color: "var(--text-muted)" }}>✕</Button>
+                <Button size="small" loading={saving} onClick={handleSave} style={{ height: 26, borderRadius: 6, fontSize: 11, background: "var(--green)", color: "#fff", border: "none", fontWeight: 600 }}>Save</Button>
+                <Button size="small" onClick={() => { setEditing(false); setValue(initialValue || ""); }} style={{ height: 26, borderRadius: 6, fontSize: 11, border: `1px solid var(--green)`, color: "var(--green)" }}>✕</Button>
             </div>
         );
     }
@@ -963,12 +963,12 @@ function DvIdCell({ lineItemId, initialValue }: { lineItemId: string; initialVal
     return (
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             {value ? (
-                <span style={{ fontSize: 11, fontWeight: 700, color: "var(--accent)", background: "var(--accent-light)", padding: "2px 8px", borderRadius: 6, border: `1px solid var(--accent)` }}>{value}</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "var(--green)", background: "var(--green-bg)", padding: "2px 8px", borderRadius: 6, border: `1px solid var(--green)` }}>{value}</span>
             ) : (
                 <span style={{ fontSize: 11, color: "var(--text-muted)", fontStyle: "italic" }}>—</span>
             )}
             <Button size="small" icon={<EditOutlined style={{ fontSize: 10 }} />} onClick={() => setEditing(true)}
-                style={{ height: 22, width: 22, padding: 0, borderRadius: 5, border: `1px solid var(--border)`, background: "var(--bg-card)", color: "var(--text-muted)", display: "flex", alignItems: "center", justifyContent: "center" }} />
+                style={{ height: 22, width: 22, padding: 0, borderRadius: 5, border: `1px solid var(--border)`, background: "var(--bg-card)", color: "var(--text-secondary)", display: "flex", alignItems: "center", justifyContent: "center" }} />
         </div>
     );
 }
@@ -1125,8 +1125,8 @@ export default function All_Campaigns() {
         },
         { title: "Objective", dataIndex: "objective", key: "objective", width: 180, render: (v: string) => <span style={{ fontSize: 12,fontWeight: 500, color: "var(--text-secondary)" }}>{v || "—"}</span> },
         { title: "Buying Type", dataIndex: "buying_type", key: "buying_type", width: 180, render: (v: string) => <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-secondary)" }}>{v || "—"}</span> },
-        { title: "Start Date", dataIndex: "start_date", key: "start_date", width: 130, render: (v: string) => v ? <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-primary)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
-        { title: "End Date", dataIndex: "end_date", key: "end_date", width: 130, render: (v: string) => v ? <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-primary)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
+        { title: "Start Date", dataIndex: "start_date", key: "start_date", width: 100, render: (v: string) => v ? <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-primary)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
+        { title: "End Date", dataIndex: "end_date", key: "end_date", width: 100, render: (v: string) => v ? <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-primary)" }}>{fmtDate(v)}</span> : <span style={{ color: "var(--text-muted)" }}>—</span> },
        {
     title: "Campaign State", key: "campaign_state", width: 140,
     render: (_: any, record: Campaign) => {
@@ -1185,12 +1185,12 @@ export default function All_Campaigns() {
     ];
 
     const lineItemColumns: ColumnsType<LineItem> = [
-        { title: "Line Item ID", dataIndex: "line_item_id", key: "line_item_id", render: (v: string) => <span style={{ fontSize: 11, fontWeight: 700, color: "var(--accent)", background: "var(--accent-light)", padding: "2px 6px", borderRadius: 4 }}>{v}</span> },
-        { title: "DV ID", key: "dv_id", width: 180, render: (_: any, record: LineItem) => <DvIdCell lineItemId={record.line_item_id} initialValue={record.dv_id || ""} /> },
+        { title: "Line Item ID", dataIndex: "line_item_id", key: "line_item_id", render: (v: string) => <span style={{ fontSize: 11, fontWeight: 700, color: "var(--amber)", background: "var(--amber-bg)", padding: "2px 6px", borderRadius: 6 }}>{v}</span> },
+        { title: "DV ID", key: "dv_id", width: 150, render: (_: any, record: LineItem) => <DvIdCell lineItemId={record.line_item_id} initialValue={record.dv_id || ""} /> },
+        { title: "Name", dataIndex: "line_item_name", width: 150,key: "line_item_name", render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-primary)" }}>{v || "—"}</span> },
         { title: "Status", key: "status", width: 150, render: (_: any, record: LineItem) => <LineItemStatusCell lineItemId={record.line_item_id} initialStatus={record.status || "upcoming"} /> },
-        { title: "Name", dataIndex: "line_item_name", key: "line_item_name", render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-primary)" }}>{v || "—"}</span> },
-        { title: "Start Date", dataIndex: "start_date", key: "start_date", render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
-        { title: "End Date", dataIndex: "end_date", key: "end_date", render: (v: string) => <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{v || "—"}</span> },
+        { title: "Start Date", dataIndex: "start_date", key: "start_date",width: 100, render: (v: string) => <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-primary)" }}>{v || "—"}</span> },
+        { title: "End Date", dataIndex: "end_date", key: "end_date", width: 100,render: (v: string) => <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-primary)" }}>{v || "—"}</span> },
         {
             title: "Ad Format", dataIndex: "ad_format", key: "ad_format",
             render: (v: string | string[]) => {

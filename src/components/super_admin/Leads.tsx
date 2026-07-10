@@ -1,12 +1,21 @@
 import { useEffect, useState, useCallback } from "react";
-import { Table, Button, Input, Modal } from "antd";
+import { Table, Button, Input, Modal, Select } from "antd";
 import {
     SearchOutlined, ReloadOutlined, EyeOutlined,
-    MailOutlined, LinkOutlined, CloseOutlined,
+    MailOutlined, LinkOutlined, CloseOutlined, PaperClipOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
+const { Option } = Select;
 const BASE_URL = import.meta.env.VITE_BASE_URL;
+
+interface LeadAttachment {
+    id: number;
+    filename: string;
+    mime_type: string;
+    size: number;
+    download_url: string;
+}
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Lead {
@@ -19,6 +28,9 @@ interface Lead {
     mail_link: string;
     received_at: string;
     created_at: string;
+    category_status: "category" | "uncategory";
+    category_name: string | null;
+    attachments: LeadAttachment[];
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -52,39 +64,130 @@ function parseSender(raw: string): { name: string; email: string } {
     if (match) {
         return { name: match[1].trim() || match[2], email: match[2].trim() };
     }
-    // No angle brackets — could be a bare email or bare name
     return raw.includes("@") ? { name: raw, email: raw } : { name: raw, email: "" };
 }
 
-// ── Sender / Receiver Cell — "Name" on top, gray email below ─────────────────
-function SenderCell({ raw }: { raw: string }) {
+function fmtFileSize(bytes?: number) {
+    if (!bytes || bytes <= 0) return "";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// ── Sender / Receiver Cell ────────────────────────────────────────────────────
+// variant="sender"   -> email badge renders in BLUE
+// variant="receiver" -> email badge renders in GREEN
+function SenderCell({ raw, variant = "sender" }: { raw: string; variant?: "sender" | "receiver" }) {
     const { name, email } = parseSender(raw);
+    const isNameDifferentFromEmail = !!email && email !== name;
+    // Show the badge whenever we actually have an email — even when name === email
+    // (i.e. a plain "finance@billiontags.com" address with no "Display Name <...>" wrapper).
+    // Previously this required email !== name, which silently hid the badge for plain addresses.
+    const showBadge = !!email;
+
+    const color = variant === "sender" ? "var(--blue)" : "var(--green)";
+    const bg = variant === "sender" ? "var(--blue-bg)" : "var(--green-bg)";
+
     return (
         <div style={{ lineHeight: 1.4 }}>
-            <div style={{
-                fontSize: 13, fontWeight: 700, color: "var(--text-primary)",
-                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-            }}>
-                {name}
-            </div>
-            {email && email !== name && (
+            {/* {isNameDifferentFromEmail && (
                 <div style={{
-                    fontSize: 12, color: "var(--text-muted)", marginTop: 2,
+                    fontSize: 13, fontWeight: 700, color: "var(--text-primary)",
                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                 }}>
+                    {name}
+                </div>
+            )} */}
+            {showBadge ? (
+                <div style={{
+                    fontSize: 11, fontWeight: 700, color, background: bg,
+                    border: `1px solid ${color}`, marginTop: isNameDifferentFromEmail ? 2 : 0,
+                    padding: "2px 10px", borderRadius: 6, display: "inline-block", whiteSpace: "nowrap",
+                    overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%",
+                }}>
                     {email}
+                </div>
+            ) : (
+                <div style={{
+                    fontSize: 13, fontWeight: 700, color: "var(--text-primary)",
+                    overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                }}>
+                    {name}
                 </div>
             )}
         </div>
     );
 }
 
-// ── Stat Card — flat style matching Platform Overview cards ──────────────────
-function StatCard({ label, value, changeLabel, changeType }: {
-    label: string; value: number; changeLabel: string; changeType: "up" | "down" | "neutral";
+// ── Category Badge ────────────────────────────────────────────────────────────
+function CategoryBadge({ status, name }: { status: string; name: string | null }) {
+    if (status === "category" && name) {
+        return (
+            <span style={{
+                fontSize: 11, fontWeight: 700, color: "var(--green)",
+                background: "var(--green-bg)", border: "1px solid var(--green)",
+                padding: "3px 10px", borderRadius: 6, display: "inline-block", whiteSpace: "nowrap",
+            }}>
+                {name}
+            </span>
+        );
+    }
+    return (
+        <span style={{
+            fontSize: 11, fontWeight: 600, color: "var(--amber)",
+            background: "var(--amber-bg)", border: "1px dashed var(--amber)",
+            padding: "3px 10px", borderRadius: 6, display: "inline-block",
+        }}>
+            Uncategorized
+        </span>
+    );
+}
+
+// ── Attachment List (shared by table cell + modal) ───────────────────────────
+function AttachmentList({ attachments }: { attachments: LeadAttachment[] }) {
+    if (!attachments?.length) {
+        return <span style={{ fontSize: 12, color: "var(--text-muted)" }}>—</span>;
+    }
+    return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            {attachments.map((a) => (
+                <a
+                    key={a.id}
+                    href={a.download_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={a.filename}
+                    title={`${a.filename}${a.size ? ` (${fmtFileSize(a.size)})` : ""}`}
+                    style={{
+                        fontSize: 12, color: "var(--accent)", overflow: "hidden",
+                        textOverflow: "ellipsis", whiteSpace: "nowrap",
+                        display: "inline-flex", alignItems: "center", gap: 4,
+                        maxWidth: 220,
+                    }}
+                >
+                    <PaperClipOutlined style={{ fontSize: 11, flexShrink: 0 }} />
+                    {truncate(a.filename, 20)}
+                </a>
+            ))}
+        </div>
+    );
+}
+
+// ── Stat Card — clickable, matches All_Campaigns.tsx exactly ─────────────────
+function StatCard({ label, value, changeLabel, changeType, active, onClick }: {
+    label: string; value: number; changeLabel: string;
+    changeType: "up" | "down" | "neutral"; active: boolean; onClick: () => void;
 }) {
     return (
-        <div className="db-stat-card">
+        <div
+            onClick={onClick}
+            className="db-stat-card"
+            style={{
+                cursor: "pointer",
+                border: active ? "1px solid var(--text-muted)" : "2px solid transparent",
+                transition: "border-color 0.15s",
+            }}
+        >
             <div className="db-stat-label">{label}</div>
             <div className="db-stat-value">{value}</div>
             <div
@@ -93,6 +196,22 @@ function StatCard({ label, value, changeLabel, changeType }: {
             >
                 {changeLabel}
             </div>
+        </div>
+    );
+}
+
+// ── Toast — matches All_Campaigns.tsx ─────────────────────────────────────────
+function Toast({ message: msg, type, onClose }: { message: string; type: "success" | "error"; onClose: () => void }) {
+    useEffect(() => { const t = setTimeout(onClose, 3000); return () => clearTimeout(t); }, [onClose]);
+    const color = type === "success" ? "var(--green)" : "var(--red)";
+    return (
+        <div style={{
+            position: "fixed", bottom: 24, right: 24, zIndex: 1999,
+            background: "var(--bg-card)", border: `1px solid ${color}`, borderRadius: 12,
+            padding: "14px 20px", display: "flex", alignItems: "center", gap: 10, boxShadow: "var(--shadow)",
+        }}>
+            <span style={{ fontSize: 18 }}>{type === "success" ? "✅" : "❌"}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>{msg}</span>
         </div>
     );
 }
@@ -134,15 +253,26 @@ function LeadDetailModal({ lead, onClose }: { lead: Lead | null; onClose: () => 
                 }}>
                     <MailOutlined style={{ color: "#93C5FD" }} />
                 </div>
-                <div style={{ minWidth: 0 }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{
                         fontSize: 16, fontWeight: 800, color: "#fff",
                         overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                     }}>
                         {lead.subject || "(No subject)"}
                     </div>
-                    <div style={{ fontSize: 12, color: "#93C5FD", marginTop: 4, fontWeight: 600 }}>
-                        {parseSender(lead.sender).name}
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+                        <span style={{ fontSize: 12, color: "#93C5FD", fontWeight: 600 }}>
+                            {parseSender(lead.sender).name}
+                        </span>
+                        {lead.category_status === "category" && lead.category_name && (
+                            <span style={{
+                                fontSize: 10, fontWeight: 700, color: "#93C5FD",
+                                background: "rgba(147,197,253,0.15)", padding: "2px 9px",
+                                borderRadius: 12, textTransform: "uppercase", letterSpacing: "0.04em",
+                            }}>
+                                {lead.category_name}
+                            </span>
+                        )}
                     </div>
                 </div>
             </div>
@@ -154,13 +284,13 @@ function LeadDetailModal({ lead, onClose }: { lead: Lead | null; onClose: () => 
                         <div style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
                             From
                         </div>
-                        <SenderCell raw={lead.sender} />
+                        <SenderCell raw={lead.sender} variant="sender" />
                     </div>
                     <div>
                         <div style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
                             To
                         </div>
-                        <SenderCell raw={lead.receiver} />
+                        <SenderCell raw={lead.receiver} variant="receiver" />
                     </div>
                     <div>
                         <div style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
@@ -179,6 +309,18 @@ function LeadDetailModal({ lead, onClose }: { lead: Lead | null; onClose: () => 
                         }}>
                             {lead.thread_id}
                         </span>
+                    </div>
+                    <div>
+                        <div style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
+                            Category
+                        </div>
+                        <CategoryBadge status={lead.category_status} name={lead.category_name} />
+                    </div>
+                    <div>
+                        <div style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
+                            Attachments
+                        </div>
+                        <AttachmentList attachments={lead.attachments} />
                     </div>
                 </div>
 
@@ -236,6 +378,11 @@ export default function Leads() {
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
     const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+    const [cardFilter, setCardFilter] = useState<"all" | "today" | "uncategorized">("all");
+    const [categoryFilter, setCategoryFilter] = useState<string>("all");
+    const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+
+    const showToast = (message: string, type: "success" | "error" = "success") => setToast({ message, type });
 
     const fetchLeads = useCallback(() => {
         setLoading(true);
@@ -248,7 +395,10 @@ export default function Leads() {
                 const list: Lead[] = Array.isArray(data) ? data : data.leads || [];
                 setLeads(list);
             })
-            .catch(() => setLeads([]))
+            .catch(() => {
+                setLeads([]);
+                showToast("Failed to load leads.", "error");
+            })
             .finally(() => setLoading(false));
     }, []);
 
@@ -257,17 +407,31 @@ export default function Leads() {
     const totalCount = leads.length;
     const todayCount = leads.filter((l) => isToday(l.received_at)).length;
     const uniqueSenders = new Set(leads.map((l) => l.sender)).size;
+    const uncategorizedCount = leads.filter((l) => l.category_status === "uncategory").length;
+
+    const categoryOptions = Array.from(
+        new Set(leads.filter((l) => l.category_status === "category" && l.category_name).map((l) => l.category_name as string))
+    );
 
     const filtered = leads.filter((l) => {
+        if (cardFilter === "today" && !isToday(l.received_at)) return false;
+        if (cardFilter === "uncategorized" && l.category_status !== "uncategory") return false;
+
         const q = search.toLowerCase();
-        if (!q) return true;
-        return (
+        const matchesSearch =
+            !q ||
             l.sender?.toLowerCase().includes(q) ||
             l.receiver?.toLowerCase().includes(q) ||
             l.subject?.toLowerCase().includes(q) ||
             l.thread_id?.toLowerCase().includes(q) ||
-            l.body?.toLowerCase().includes(q)
-        );
+            l.body?.toLowerCase().includes(q);
+
+        const matchesCategory =
+            categoryFilter === "all" ||
+            (categoryFilter === "uncategory" && l.category_status === "uncategory") ||
+            (categoryFilter !== "all" && categoryFilter !== "uncategory" && l.category_name === categoryFilter);
+
+        return matchesSearch && matchesCategory;
     });
 
     const columns: ColumnsType<Lead> = [
@@ -276,20 +440,20 @@ export default function Leads() {
             dataIndex: "sender",
             key: "sender",
             width: 220,
-            render: (v: string) => <SenderCell raw={v} />,
+            render: (v: string) => <SenderCell raw={v} variant="sender" />,
         },
         {
             title: "Receiver",
             dataIndex: "receiver",
             key: "receiver",
             width: 200,
-            render: (v: string) => <SenderCell raw={v} />,
+            render: (v: string) => <SenderCell raw={v} variant="receiver" />,
         },
         {
             title: "Subject",
             dataIndex: "subject",
             key: "subject",
-            width: 260,
+            width: 240,
             render: (v: string) => (
                 <span style={{ fontSize: 13, fontWeight: 500, color: "var(--text-primary)" }}>
                     {truncate(v, 60)}
@@ -300,27 +464,42 @@ export default function Leads() {
             title: "Body Preview",
             dataIndex: "body",
             key: "body",
-            width: 260,
+            width: 240,
             render: (v: string) => (
-                <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
                     {truncate(v?.replace(/\s+/g, " "), 70)}
                 </span>
             ),
         },
-        {
+       {
             title: "Thread ID",
             dataIndex: "thread_id",
             key: "thread_id",
             width: 160,
             render: (v: string) => (
                 <span style={{
-                    fontSize: 11, fontWeight: 700, color: "var(--blue)",
-                    background: "var(--blue-bg)", border: "1px solid var(--blue)",
+                    fontSize: 11, fontWeight: 600, color: "var(--purple)",
+                    background: "var(--purple-bg)",
                     padding: "2px 10px", borderRadius: 6, display: "inline-block", whiteSpace: "nowrap",
                 }}>
                     {v}
                 </span>
             ),
+        },
+         {
+            title: "Category",
+            dataIndex: "category_name",
+            key: "category",
+            width: 170,
+            render: (_: string, record: Lead) => (
+                <CategoryBadge status={record.category_status} name={record.category_name} />
+            ),
+        },
+        {
+            title: "Attachments",
+            key: "attachments",
+            width: 180,
+            render: (_: any, record: Lead) => <AttachmentList attachments={record.attachments} />,
         },
         {
             title: "Received At",
@@ -374,29 +553,58 @@ export default function Leads() {
                 </div>
             </div>
 
-            {/* ── Stat Cards ── */}
-            <div className="db-stat-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+            {/* ── Stat Cards — clickable filters, matches All_Campaigns.tsx ── */}
+            <div className="db-stat-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
                 <StatCard
                     label="Total Leads"
                     value={totalCount}
                     changeLabel={`${todayCount} received today`}
                     changeType={todayCount > 0 ? "up" : "neutral"}
+                    active={cardFilter === "all"}
+                    onClick={() => setCardFilter("all")}
                 />
                 <StatCard
                     label="Received Today"
                     value={todayCount}
                     changeLabel={todayCount > 0 ? "New activity" : "No leads today"}
                     changeType={todayCount > 0 ? "up" : "neutral"}
+                    active={cardFilter === "today"}
+                    onClick={() => setCardFilter(cardFilter === "today" ? "all" : "today")}
                 />
                 <StatCard
                     label="Unique Senders"
                     value={uniqueSenders}
                     changeLabel="Distinct contacts"
                     changeType="neutral"
+                    active={false}
+                    onClick={() => {}}
+                />
+                <StatCard
+                    label="Uncategorized"
+                    value={uncategorizedCount}
+                    changeLabel={uncategorizedCount > 0 ? "Needs review" : "All categorized"}
+                    changeType={uncategorizedCount > 0 ? "down" : "neutral"}
+                    active={cardFilter === "uncategorized"}
+                    onClick={() => setCardFilter(cardFilter === "uncategorized" ? "all" : "uncategorized")}
                 />
             </div>
 
-            {/* ── Search + Refresh ── */}
+            {cardFilter !== "all" && (
+                <div style={{ marginBottom: 12, marginTop: 4, display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Filtered by:</span>
+                    <span style={{
+                        display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 12px", borderRadius: 5,
+                        background: cardFilter === "today" ? "var(--green-bg)" : "var(--amber-bg)",
+                        border: `1px solid ${cardFilter === "today" ? "var(--green)" : "var(--amber)"}`,
+                        fontSize: 9, fontWeight: 600, color: cardFilter === "today" ? "var(--green)" : "var(--amber)",
+                    }}>
+                        {cardFilter === "today" ? "Received Today" : "Uncategorized Leads"}
+                        <button onClick={() => setCardFilter("all")} style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", fontSize: 8, padding: 0 }}>✕</button>
+                    </span>
+                </div>
+            )}
+
+            {/* ── Search + Category Filter + Refresh ── */}
             <div style={{
                 background: "var(--bg-card)", borderRadius: 12, padding: "14px 18px",
                 border: "1px solid var(--border)", marginBottom: 16, marginTop: 4,
@@ -410,6 +618,17 @@ export default function Leads() {
                     allowClear
                     style={{ flex: 1, minWidth: 240, height: 36 }}
                 />
+                <Select
+                    value={categoryFilter}
+                    onChange={(v) => setCategoryFilter(v)}
+                    style={{ width: 200, height: 36 }}
+                >
+                    <Option value="all">All categories</Option>
+                    <Option value="uncategory">Uncategorized only</Option>
+                    {categoryOptions.map((c) => (
+                        <Option key={c} value={c}>{c}</Option>
+                    ))}
+                </Select>
                 <Button
                     onClick={fetchLeads}
                     icon={<ReloadOutlined />}
@@ -433,7 +652,7 @@ export default function Leads() {
                     dataSource={filtered}
                     rowKey="id"
                     loading={loading}
-                    scroll={{ x: 1200 }}
+                    scroll={{ x: 1560 }}
                     pagination={{
                         pageSize: 10,
                         showSizeChanger: true,
@@ -447,6 +666,7 @@ export default function Leads() {
             </div>
 
             <LeadDetailModal lead={selectedLead} onClose={() => setSelectedLead(null)} />
+            {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
             <style>{`
                 .lead-detail-modal .ant-modal-content {
